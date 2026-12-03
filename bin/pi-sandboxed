@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 
 PI_BIN="${PI_BIN:-$(command -v pi || true)}"
+PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 
 opt_print=0
-opt_args=()
 opt_profile=
 
 die() {
@@ -93,6 +93,7 @@ WRITE_BASE
 }
 
 main() {
+    local -a cmd_args=()
     while (($#)); do
         case "$1" in
             -h|--help) usage; exit 0 ;;
@@ -102,8 +103,8 @@ main() {
                 opt_profile="$2"
                 [[ -r "$opt_profile" ]] || die 2 "pi-sandboxed: unreadable profile: $opt_profile"
                 shift 2 ;;
-            --) shift; opt_args+=("$@"); break ;;
-            *) opt_args+=("$1"); shift ;;
+            --) shift; cmd_args+=("$@"); break ;;
+            *) cmd_args+=("$1"); shift ;;
         esac
     done
 
@@ -113,7 +114,7 @@ main() {
     # via --profile, or the freshly generated one. It never launches pi.
     generate_profile
     [[ "$opt_print" -eq 1 ]] && { cat "$opt_profile"; exit 0; }
-    sandbox-exec -f "$opt_profile" "$PI_BIN" ${opt_args[@]+"${opt_args[@]}"}
+    sandbox-exec -f "$opt_profile" "$PI_BIN" ${cmd_args[@]+"${cmd_args[@]}"}
 }
 
 main "$@"
