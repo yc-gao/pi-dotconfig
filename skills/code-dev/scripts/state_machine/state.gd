@@ -1,0 +1,23 @@
+class_name State
+extends Node
+## Base class for a state node handled by [StateMachine]. A state lives as a
+## child node of the machine and is named by its state name. `host` is the
+## owning object (for example a player) and `state_machine` is the machine
+## driving this state; both are assigned by the machine.
+
+var host
+var state_machine: StateMachine
+
+
+## Called when this state becomes the active state.
+## `previous` is the name of the state that was active before, or &"" on startup.
+func enter(_previous: StringName) -> void:
+	pass
+
+## Called when this state stops being the active state.
+func exit() -> void:
+	pass
+
+## Called once per physics tick while this state is active.
+func physics_update(_delta: float) -> void:
+	pass

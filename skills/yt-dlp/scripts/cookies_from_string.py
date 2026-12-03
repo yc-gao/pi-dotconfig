@@ -3,6 +3,7 @@
 
 # Standard library imports keep this script usable without project dependencies.
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -142,7 +143,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.output is None:
         sys.stdout.write(output)
     else:
-        args.output.write_text(output, encoding="utf-8")
+        # A cookie jar grants the account's live session, so the file must be owner-only:
+        # open it with 0600 and enforce that mode even when it already exists.
+        fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(output)
     return 0
 
 
