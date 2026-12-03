@@ -62,31 +62,30 @@ These rules apply to every skill listed in the session's available skills.
 
 # Temporary Script Tooling
 
-When a task needs a throwaway script, write it as a single self-contained file under `$TMPDIR` or the project directory and run it directly — never install packages globally and never rely on ambient `pip install` state.
+When a task needs a throwaway script, write it as a single self-contained file under `$TMPDIR` or the project directory and run it directly — never install packages globally.
 
 Python:
 
-1. Declare every third-party dependency in PEP 723 inline metadata at the top of the file, with a version constraint. Standard library only? Omit the block.
-2. Always execute with `uv run`, never with bare `python`/`python3`, so uv resolves the dependencies in an isolated environment.
-3. Name the file `*.py` and keep it runnable as-is; do not create a venv, `requirements.txt`, or `pyproject.toml` for a temporary script.
+1. Create the file with `uv init --script`, never by hand — it writes the PEP 723 metadata header and pins the interpreter:
 
-```python
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["httpx>=0.27", "rich>=13"]
-# ///
-import httpx
-from rich import print
+   ```bash
+   uv init --script "$TMPDIR/scratch_fetch.py" --python 3.12
+   ```
 
-print(httpx.get("https://example.com").status_code)
-```
+2. Add every third-party dependency with `uv add --script`, always with a version constraint — never by hand-editing the metadata block, and never by creating a venv, `requirements.txt`, or `pyproject.toml`:
 
-```bash
-uv run "$TMPDIR/scratch_fetch.py"
-```
+   ```bash
+   uv add --script "$TMPDIR/scratch_fetch.py" "httpx>=0.27" "rich>=13"
+   ```
 
-- Adding a dependency later: edit the `dependencies` list in the inline metadata, not the environment.
-- Need to pin or upgrade: `uv add --script "$TMPDIR/scratch_fetch.py" httpx`.
+3. Always execute with `uv run`, never with bare `python`/`python3`, so uv resolves the declared dependencies in an isolated environment:
+
+   ```bash
+   uv run "$TMPDIR/scratch_fetch.py"
+   ```
+
+- Standard library only: skip step 2 and omit the metadata block.
+- Adding a dependency later: repeat step 2; do not edit the header yourself.
 - If `uv` is missing or `uv run` fails to resolve, report it — do not fall back to `pip`.
 - Delete temporary scripts when the task is done, unless the user asked to keep them.
 
