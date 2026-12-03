@@ -99,7 +99,7 @@ async function execute(
 
 export default function generateFileFromInput(pi: ExtensionAPI) {
     pi.registerTool({
-        name: "generate_file_from_input",
+        name: "file_from_input",
         label: "Generate File From Input",
         description:
             "Ask the user to type a line of text in an interactive dialog and write it to the given file. " +
@@ -107,8 +107,8 @@ export default function generateFileFromInput(pi: ExtensionAPI) {
         promptSnippet:
             "Ask the user for text in a UI dialog and write it to a file (use when content must come from the human)",
         promptGuidelines: [
-            "Use generate_file_from_input when the user wants a file whose content they will type themselves; do not guess or invent that content.",
-            "Pass the target path in generate_file_from_input's `path` argument; the file body always comes from the user's own typed input.",
+            "Use file_from_input when the user wants a file whose content they will type themselves; do not guess or invent that content.",
+            "Pass the target path in file_from_input's `path` argument; the file body always comes from the user's own typed input.",
         ],
         parameters: paramsSchema,
         executionMode: "sequential",
