@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+
 PI_BIN="${PI_BIN:-$(command -v pi || true)}"
 PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+PI_SYSTEM_DIR="${PI_SYSTEM_DIR:-$SCRIPT_DIR/../system}"
 
 opt_print=0
 opt_profile=
@@ -27,15 +30,37 @@ Options:
       --print      Print the effective sandbox profile to stdout and exit.
                    Without --profile this is the profile that would be used
                    for this run; with --profile the given file is printed.
+                   No system prompt files are appended in this mode.
       --profile F  Use sandbox profile file F instead of generating one.
   --               Treat every following argument as a pi argument.
 
-Anything not listed above is passed through to pi unchanged.
+Options are recognized anywhere on the command line; every other argument is
+passed through to pi unchanged. Use `--` before pi's own arguments when they
+collide with the options above (e.g. `-- pi --help`).
+
+Before launching pi, each readable markdown file matching
+$PI_SYSTEM_DIR/[0-9][0-9]*.md is appended as a system prompt, in filename
+order, via --append-system-prompt.
+
+Sandbox policy (generated profile):
+  reads      allowed everywhere, except ~/.ssh, ~/.aws, ~/.gnupg,
+             ~/Library/Keychains and ~/.config/gh (denied recursively).
+  writes     denied by default; allowed only under the current workspace,
+             TMPDIR, PI_CODING_AGENT_DIR, ~/.cache, ~/.npm, plus the
+             necessary /dev entries (null, zero, dtracehelper, ptmx, ttys*).
+  network    not restricted.
 
 Environment:
   PI_BIN               pi executable to run (default: looked up on PATH).
-  PI_CODING_AGENT_DIR  directory allowed for writes (default: ~/.pi/agent).
-  TMPDIR               temp directory allowed for writes (default: /tmp).
+  PI_CODING_AGENT_DIR  agent data dir, writable (default: ~/.pi/agent).
+  PI_SYSTEM_DIR        dir of numbered system prompt files to append
+                       (default: <script dir>/../system).
+  TMPDIR               temp directory, writable (default: /tmp).
+
+Exit status:
+  0  help or --print succeeded, or pi exited 0.
+  1  pi not found, or pi's exit status.
+  2  invalid usage (e.g. --profile without a path, unreadable profile).
 USAGE
 }
 
@@ -44,7 +69,7 @@ generate_profile() {
 
     local WORKSPACE="$(canon "$(pwd -P)")"
     local TMPDIR_CANON="$(canon "${TMPDIR:-/tmp}")"
-    local PI_AGENT_DIR="$(canon "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}")"
+    local PI_CODING_AGENT_DIR="$(canon "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}")"
     local HOME_CANON="$(canon "$HOME")"
 
     opt_profile="$(mktemp "${TMPDIR:-/tmp}/pi-sandbox.XXXXXX")"
@@ -78,7 +103,7 @@ READ_DENY
 (deny file-write*)
 (allow file-write* (subpath "$WORKSPACE"))
 (allow file-write* (subpath "$TMPDIR_CANON"))
-(allow file-write* (subpath "$PI_AGENT_DIR"))
+(allow file-write* (subpath "$PI_CODING_AGENT_DIR"))
 
 (allow file-write* (subpath "$HOME_CANON/.cache"))
 (allow file-write* (subpath "$HOME_CANON/.npm"))
@@ -114,6 +139,12 @@ main() {
     # via --profile, or the freshly generated one. It never launches pi.
     generate_profile
     [[ "$opt_print" -eq 1 ]] && { cat "$opt_profile"; exit 0; }
+
+    for f in "$PI_SYSTEM_DIR"/[0-9][0-9]*.md; do
+        [[ -r "$f" ]] || continue
+        cmd_args=(--append-system-prompt "$f" ${cmd_args[@]+"${cmd_args[@]}"})
+    done
+    
     sandbox-exec -f "$opt_profile" "$PI_BIN" ${cmd_args[@]+"${cmd_args[@]}"}
 }
 
