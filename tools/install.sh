@@ -14,7 +14,6 @@ readonly -a AGENT_LINKS=(
 	'web-search.json'
 	'auth.json'
 	'models.json'
-	'APPEND_SYSTEM.md'
 	'AGENTS.md'
 	'extensions'
 	'skills'
