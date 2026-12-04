@@ -60,7 +60,9 @@ Report the result honestly. If the conclusion still holds after genuine attack, 
 
 ### 4. Present
 
-Draw a Mermaid `flowchart` that encodes the structure in the diagram itself, not just the layout. Shape carries type, color depth carries reliability, line style carries support strength, red dashed carries refutation. A reader should be able to read the diagram without the prose.
+Write the per-inference analysis first, then the diagram. The prose says what each link is and where it breaks, one inference at a time, in dependency order — upstream before downstream, so a reader meets each premise before it is spent. For each inference give: the chain in one sentence (because X, and Y, therefore Z), the hidden leap the chain carries without proving, the strongest single blow against it, the verdict and what lets it stand anyway, and the key premise with the conditional that would sink it. The diagram is the compression of that prose, not a substitute for it.
+
+Draw a Mermaid `flowchart` that encodes the structure in the diagram itself, not just the layout. Shape carries type, color depth carries reliability, line style carries support strength, red dashed carries refutation. The diagram should be readable as a shape on its own — but it summarizes the per-inference prose, it does not replace it.
 
 Use `web_search` / `source_check` / `fetch_content` for step 3 when the facts are checkable in the current environment. If they are not (private data, paywalled, personal matters), say which facts were left unverified rather than implying they were checked.
 
@@ -100,7 +102,27 @@ ALWAYS use this exact structure:
 - **A1**: counterexample | plausibility assessment
 - **I1**: how it was attacked → outcome (kept / revised / abandoned)
 
-## 5. Logic diagram
+## 5. Per-inference analysis
+
+> One block per inference, in dependency order, upstream first. Chain, then the break point, then the verdict.
+
+### I1 {the inference as stated}
+
+- **Chain**: F1 → A1 → I1 — the reasoning form in one line (because ..., and ..., therefore ...)
+- **Hidden leap**: what the chain carries from premise to conclusion without proving it
+- **Strongest rebuttal**: the hardest hit available — a concrete counterexample or counterfactual
+- **Survives as**: kept / revised / abandoned — and what lets it stand
+- **Key premise**: A1 — if it becomes ..., then I1 ...
+
+### I2 {the inference as stated}
+
+- **Chain**: I1 → O1 → I2
+- **Hidden leap**: ...
+- **Strongest rebuttal**: ...
+- **Survives as**: ...
+- **Key premise**: ...
+
+## 6. Logic diagram
 
 ```mermaid
 flowchart TD
@@ -140,4 +162,5 @@ Quote node labels inside the Mermaid blocks — bare text breaks on punctuation,
 - **Nothing to verify.** If the input is entirely the user's own reasoning (no external claims), skip the source-checking and spend the effort on refutation — the value is in finding the unstated assumption, not in searching.
 - **Load-bearing opinions.** If the conclusion only holds because of an opinion, say that explicitly. "This works if you accept that X matters more than Y" is often the most useful sentence in the whole analysis.
 - **Don't manufacture doubt.** The point is not to conclude that everything is uncertain. If the structure is sound, draw it as sound — a diagram full of red is itself a claim that needs support.
+- **A verdict is not a score.** Kept / revised / abandoned has to be earned by the rebuttal above it, not asserted. "Kept, because the strongest counterexample only bites on a premise the source does establish" is a result; "kept" alone is decoration.
 - **Length follows the structure.** A two-premise argument needs a short analysis; a sprawling report does not deserve a diagram per paragraph. Ten to twenty items is usually the right size for a single diagram.
