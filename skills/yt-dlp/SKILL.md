@@ -55,7 +55,8 @@ yt-dlp -o "%(title)s.%(ext)s" \
 ### Extract audio
 
 ```bash
-yt-dlp -o "%(title)s.%(ext)s" -x --audio-format mp3 --audio-quality 0 "URL"
+yt-dlp -o "%(title)s.%(ext)s" \
+  -x --audio-format mp3 --audio-quality 0 "URL"
 ```
 
 - `-x, --extract-audio` — post-process into an audio-only file; requires FFmpeg and ffprobe.
@@ -99,9 +100,19 @@ yt-dlp -o "%(title)s.%(ext)s" \
   "URL"
 ```
 
+To keep the live chat alongside the recording, add the `live_chat` subtitle track (YouTube and other extractors that expose it):
+
+```bash
+yt-dlp -o "%(title)s.%(ext)s" \
+  --download-archive archive.txt --wait-for-video 30-300 \
+  --live-from-start \
+  --write-subs --sub-langs live_chat \
+  "URL"
+```
+
 - `--wait-for-video MIN[-MAX]` — poll for a scheduled stream, waiting `MIN` seconds and backing off to `MAX` (a single value fixes the interval); without it the command gives up immediately on an offline room. Omit it when the stream is already live.
 - `--live-from-start` — start at the beginning of the DVR buffer. Experimental and limited to a few extractors (YouTube, Twitch, TVer, mellow-fan); elsewhere yt-dlp warns and records from the current moment, so check the log line before trusting the output.
-- `--write-subs --sub-langs live_chat` — save live chat as a subtitle file; on busy streams it grows continuously and can outgrow the video.
+- `--write-subs --sub-langs live_chat` — save the live chat next to the media as `<title>.live_chat.json`, a message stream rather than a readable subtitle, so it needs its own tooling to replay. **It blocks the video download:** the chat and the media share one job, and the video file is not finalized until the chat stream ends, so the recording sits unfinished (and a `.part` file grows without the media being usable) until the stream stops. Add it only when the chat is part of what the user asked to archive, and warn them that the video is unusable before the stream ends. On busy streams the chat also grows continuously and can outgrow the video.
 - `--download-archive FILE` — keep long recordings restartable by skipping a video already recorded.
 
 Ctrl-C ends the recording and a live capture cannot be resumed, so the file is complete only when yt-dlp exits on its own; delete leftover `.part` files before starting over. The run stays in the foreground and prints progress until the stream ends: announce the output path before starting, and report the file size and duration when it exits.
@@ -141,8 +152,7 @@ python3 scripts/cookies_from_string.py \
 yt-dlp decrypts cookies directly from a browser profile, so nothing is written to disk and there is nothing to clean up — but the whole profile's jar is read, not just one site's. State that before running it, and prefer a profile the user keeps only for this site over their everyday one.
 
 1. **Confirm the source:** which browser, and which profile or container, then pass exactly what the user names — do not guess a profile or read a browser they did not choose.
-2. **Make sure that profile is signed in;** a logged-out profile yields an empty jar and the same login wall.
-3. **Run yt-dlp with the browser specified:**
+2. **Run yt-dlp with the browser specified:**
 
 ```bash
 yt-dlp --cookies-from-browser firefox "URL"
@@ -153,7 +163,7 @@ yt-dlp --cookies-from-browser "firefox::work" "URL"
 yt-dlp --cookies-from-browser "chrome+gnomekeyring" "URL"
 ```
 
-4. **Report what was used** — browser, profile, container. If the run still hits a login wall, report that the profile lacks access; do not fall back to method A.
+3. **Report what was used** — browser, profile, container. If the run still hits a login wall, report that the profile lacks access; do not fall back to method A.
 
 - `--cookies-from-browser BROWSER[+KEYRING][:PROFILE][::CONTAINER]` — `BROWSER` is one of `brave`, `chrome`, `chromium`, `edge`, `firefox`, `opera`, `safari`, `vivaldi`, `whale`; `:PROFILE` names or paths a profile; `::CONTAINER` selects a Firefox container (`::none` for the default); `+KEYRING` picks the Linux keyring used to decrypt Chromium cookies. Do not combine it with `--cookies` in one command.
 - Chromium-family browsers may raise an OS Keychain or password prompt: the user has to approve it — never work around the prompt or ask for the password. If the cookie database is reported locked or uncopyable, quit the browser completely, background processes included, and retry. Safari on macOS needs Full Disk Access for the terminal running yt-dlp; report that requirement instead of working around it.
