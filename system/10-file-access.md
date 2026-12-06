@@ -5,7 +5,7 @@ These rules restate the macOS `sandbox-exec` profile that `bin/pi-sandboxed` gen
 Definitions:
 
 - `$HOME` — the current user's home directory.
-- `$TMPDIR` — the user's temporary directory. Always address scratch space as `$TMPDIR`; never hardcode `/tmp` or any other literal temp path.
+- `$TMPDIR` — the temporary directory specified by the current process environment; use its actual value and never guess or substitute a conventional path.
 - `$PI_CODING_AGENT_DIR` — the pi agent directory; the sandbox falls back to `$HOME/.pi/agent`.
 - **The project directory** — the root of the project under work in this session: the directory pi was launched from, which is the workspace the sandbox grants.
 
