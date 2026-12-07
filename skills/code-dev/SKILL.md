@@ -37,14 +37,16 @@ Global rules come from reference files, not from memory. Before the first questi
 
 **Match on evidence, not on asking.** Read the project root for marker files and file extensions; each match contributes one file, and matches accumulate rather than compete:
 
-| Signal | Reference file |
-|---|---|
-| Project type — `project.godot` (Godot), `Cargo.toml` (Rust), `manage.py` (Django), `package.json` with `src/` (Node app), and so on | `references/projects/<type>.md` |
-| Programming language — extensions and manifest: `*.gd`, `*.ts`, `*.py`, `*.rs`, `*.go` | `references/languages/<lang>.md` |
+| Type | Signal | Reference file |
+|---|---|---|
+| Godot project | `project.godot` at the project root | `references/projects/godot.md` |
+| Next.js project | `next` in the dependencies of `package.json`, or `next.config.*` at the project root (with App Router `app/` or `src/app/`, or Pages Router `pages/` / `src/pages/`) | `references/projects/nextjs.md` |
+| Other project type | `Cargo.toml` (Rust), `manage.py` (Django), `package.json` with `src/` (Node app), and so on | `references/projects/<type>.md` |
+| Programming language | Extensions and manifest: `*.gd`, `*.ts`, `*.py`, `*.rs`, `*.go` | `references/languages/<lang>.md` |
 
-- More specific wins: a Godot project written in GDScript loads both its project file and its language file, and where they disagree the project file governs.
-- Load the whole file before Stage 1, not the section that looks relevant to the first question.
+- More specific wins: every matched file still applies, and where two of them conflict the narrower one governs — project over framework, framework over language (a project file outranks the language file it happens to be written in, and is not a substitute for it).
 - A reference file is model knowledge deferred to the project's own rules; skipping the load means silently falling back to generic habits.
+- Load the whole file before Stage 1, not the section that looks relevant to the first question.
 
 **When nothing matches**, run without a reference and say so in the clarification report. Do not invent rules, and do not write a new reference file mid-task — creating one is a scope decision to raise with the user. Inside an existing file, an unwritten or placeholder section imposes nothing: silence is not a prohibition.
 
