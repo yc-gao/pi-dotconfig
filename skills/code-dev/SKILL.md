@@ -108,6 +108,4 @@ The conclusion is either "approved" or "changes required, re-review" — no vagu
 
 Read `references/report-templates.md` for the full section skeletons of all four reports. This file says what each report must answer; the templates say how to lay it out. When a section does not apply, write "not applicable + reason" — do not leave it blank, because a blank is indistinguishable from an oversight.
 
-Every report ends with an explicit question (confirm / approve / approve for delivery), including a recommended answer when one exists.
-
 Reports are delivered in the conversation by default. When the user asks for a record, write it into a directory they name inside the project, defaulting to `docs/reports/<stage>-<date>.md`, creating the directory if it is missing.
