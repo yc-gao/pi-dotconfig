@@ -20,6 +20,34 @@ Every coding task runs the same path — **requirement clarification → plannin
 - When unsure, round up: one extra gate costs a conversation, one missing gate can cost a rewrite.
 - Grading only saves the effort of **merging reports**, never the confirmation step: an L1 brief is confirmed once, but testing and review still run.
 
+## Loading References Before Stage 1
+
+Global rules come from reference files, not from memory. Before the first question of Stage 1, work out what kind of codebase this is and load **every** reference file that matches; they carry the constraints, design preferences, coding habits and anti-patterns the rest of the run has to respect.
+
+**What a reference file carries**, in this order, so the workflow can cite it: constraints (hard rules — platform limits, forbidden dependencies, deprecated APIs) / design preferences (the default to pick when nothing forces a choice) / coding habits (naming, file placement, error handling, test layout) / anti-patterns (the things review treats as defects rather than taste).
+
+**How a reference binds the run** — it is not background reading; it changes what each stage may produce:
+
+| Stage | Effect |
+|---|---|
+| 1 Clarification | Constraints narrow the candidate scope; a requirement that violates one becomes a question, not something to plan around |
+| 2 Planning | Every task must satisfy the constraints; where a task has to break one, the plan names the deviation and its reason for the user to approve |
+| 3 Coding | Preferences and habits settle what the plan left open, so open choices do not get decided by whatever feels natural at the keyboard |
+| 4 Review | The reference is part of the baseline: breaking a constraint is a blocker, ignoring a preference is a suggestion |
+
+**Match on evidence, not on asking.** Read the project root for marker files and file extensions; each match contributes one file, and matches accumulate rather than compete:
+
+| Signal | Reference file |
+|---|---|
+| Project type — `project.godot` (Godot), `Cargo.toml` (Rust), `manage.py` (Django), `package.json` with `src/` (Node app), and so on | `references/projects/<type>.md` |
+| Programming language — extensions and manifest: `*.gd`, `*.ts`, `*.py`, `*.rs`, `*.go` | `references/languages/<lang>.md` |
+
+- More specific wins: a Godot project written in GDScript loads both its project file and its language file, and where they disagree the project file governs.
+- Load the whole file before Stage 1, not the section that looks relevant to the first question.
+- A reference file is model knowledge deferred to the project's own rules; skipping the load means silently falling back to generic habits.
+
+**When nothing matches**, run without a reference and say so in the clarification report. Do not invent rules, and do not write a new reference file mid-task — creating one is a scope decision to raise with the user. Inside an existing file, an unwritten or placeholder section imposes nothing: silence is not a prohibition.
+
 ## Workflow
 
 ### Stage 1 · Requirement Clarification
@@ -37,7 +65,7 @@ This stage only clarifies: no code is written, no file is touched.
 
 **End state**: the user agrees on what to do, what not to do, and what counts as done.
 
-**Report sections**: core purpose / usage scenario / scope boundary (explicitly listing what is out of scope) / acceptance criteria / open questions (each with a recommended answer) / conclusion pending confirmation.
+**Report sections**: core purpose / usage scenario / scope boundary (explicitly listing what is out of scope) / acceptance criteria / open questions (each with a recommended answer) / references loaded and the constraints that shaped scope / conclusion pending confirmation.
 
 **Advance condition**: user confirms → Stage 2. Resolve disagreement inside this stage; do not carry open questions forward, because they resurface as rework during coding.
 

@@ -31,7 +31,14 @@ Who uses it, when, and what triggers it.
 |---|---|---|---|
 | 1 | ... | ... | ... |
 
-## 6. Conclusion
+## 6. References Loaded
+| Reference file | Why it matched | Constraints affecting scope |
+|---|---|---|
+| `references/projects/<type>.md` | ... | ... |
+
+Write "no reference matched" when nothing applied.
+
+## 7. Conclusion
 Pending user confirmation: is this understanding correct?
 ```
 

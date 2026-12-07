@@ -1,0 +1,62 @@
+# Godot Project Reference
+
+Applies when `project.godot` sits at the project root. Only the directory structure is written so far; constraints, best practices and anti-patterns are placeholders, and a section that is not written imposes no rule.
+
+## Directory Structure
+
+```
+res://                        # project root; runtime paths are res:// (read-only in exports) or user:// (save data)
+├── project.godot             # engine version, autoloads, input map, display and rendering settings
+├── export_presets.cfg        # export targets; may hold signing keys, check before committing
+├── icon.svg
+├── .gitignore                # must ignore .godot/ and export output (build/, *.pck, bundled binaries)
+├── .godot/                   # generated import cache and editor state — never edited, never committed
+├── scenes/
+│   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
+│   ├── levels/
+│   └── ui/
+├── scripts/
+│   ├── autoload/             # singletons, each registered under [autoload] in project.godot
+│   ├── components/
+│   └── resources/            # custom Resource classes
+├── assets/
+│   ├── sprites/
+│   ├── audio/
+│   ├── fonts/
+│   └── shaders/
+├── resources/                # .tres / .res data assets: stats, item definitions, dialogue
+└── addons/                   # third-party plugins, each with its own plugin.cfg
+```
+
+### File roles
+
+| Path | Authored | Notes |
+|---|---|---|
+| `project.godot` | yes, hand-edited only when needed | Settings are normally changed through the editor |
+| `.godot/` | no | Fully regenerated; deleting it is safe, editing it is not |
+| `scenes/` | yes | A `.tscn` is the unit of composition; a node's behavior comes from its attached script |
+| `scripts/` | yes | Behaves the same wherever it sits; `autoload/` exists to match `project.godot` |
+| `assets/` | yes | Imported media plus the `.import` sidecar files the editor generates next to them |
+| `resources/` | yes | Data-only `.tres` assets, editable in the inspector |
+| `addons/` | vendor | Also holds `*.uid` / `*.import` files; treat as read-only unless the task is the plugin |
+| `*.uid` files | generated, committed | Godot 4.4+ writes one per script and scene; they must travel with the file |
+
+### Placement rules
+
+- New scenes go under the theme they belong to (`scenes/ui/`, `scenes/levels/`), not in the root.
+- A script lives beside the scene that uses it only when it belongs to no shared component; shared behavior goes in `scripts/components/`.
+- Global state goes in `scripts/autoload/` **and** is registered in `project.godot` — a script placed there but not registered is dead weight.
+- Imported media goes under `assets/<kind>/`, never beside scenes.
+- New top-level directories are a scope decision to raise in Stage 1, not something to add mid-diff.
+
+## Constraints
+
+Not yet written.
+
+## Best Practices
+
+Not yet written.
+
+## Anti-patterns
+
+Not yet written.
