@@ -1,0 +1,155 @@
+# Report Templates
+
+One template per stage. Every section must appear; when a section does not apply, write "not applicable + reason" instead of leaving it empty.
+
+---
+
+## 1. Requirement Clarification Report
+
+```markdown
+# Requirement Clarification Report
+
+## 1. Core Purpose
+One sentence on the problem being solved, and why it is worth solving now.
+
+## 2. Usage Scenario
+Who uses it, when, and what triggers it.
+
+## 3. Scope Boundary
+### In scope
+- ...
+
+### Out of scope
+- ... (state the reason, so this is not later mistaken for an oversight)
+
+## 4. Acceptance Criteria
+- [ ] A decidable condition, e.g. "input A in scenario X returns B"
+- [ ] ...
+
+## 5. Open Questions
+| # | Question | Recommended answer | Alternatives |
+|---|---|---|---|
+| 1 | ... | ... | ... |
+
+## 6. Conclusion
+Pending user confirmation: is this understanding correct?
+```
+
+---
+
+## 2. Implementation Plan Report
+
+```markdown
+# Implementation Plan Report
+
+## 1. Change Size
+L1 / L2 / L3, with the one-line test that decided it.
+
+## 2. Functional Analysis
+- Inputs and outputs: ...
+- Data flow and state changes: ...
+- Boundaries and failure conditions: ...
+- Integration points with existing code: ...
+
+## 3. Task Breakdown
+Complex work split into independently verifiable tasks, executed serially in dependency order. Every task carries its acceptance criteria.
+
+| Order | Task | Output | Acceptance criteria | Depends on |
+|---|---|---|---|---|
+| 1 | ... | ... | ... | none |
+| 2 | ... | ... | ... | Task 1 |
+
+## 4. Technical Approach and Trade-offs
+### Approach
+...
+### Rejected alternatives
+- Option X: rejected because ...
+
+## 5. New Logic Declaration
+Anything the plan introduces that the user did not explicitly ask for (tiering, abstraction layers, scripts, dependencies), listed one by one with its justification.
+
+## 6. Risks
+| Risk | Impact | Response |
+|---|---|---|
+
+## 7. Test Strategy
+| Level | Method | What it covers |
+|---|---|---|
+| Unit | ... | ... |
+| Integration | ... | ... |
+| Manual | ... | ... |
+
+## 8. Rollback
+...
+
+## 9. Conclusion
+Pending user approval: proceed with this plan?
+```
+
+---
+
+## 3. Test Report
+
+```markdown
+# Test Report
+
+## 1. Environment
+Code version or branch, dependency versions, runtime environment.
+
+## 2. Test Cases
+| # | Case | Type (normal / boundary / failure) | Expected | Result |
+|---|---|---|---|---|
+| 1 | ... | ... | ... | pass / fail / skipped |
+
+## 3. Execution Record
+```
+$ <command actually run>
+<actual output summary>
+```
+
+## 4. Boundary and Failure Coverage
+- Empty input / extremes / concurrency / insufficient permission / network failure / repeated calls ...
+
+## 5. Uncovered Items and Reasons
+| Item | Reason | Compensating measure |
+|---|---|---|
+
+## 6. Open Issues
+- ...
+
+## 7. Conclusion
+Pending user confirmation: do these results clear the way to review?
+```
+
+---
+
+## 4. Code Review Report
+
+```markdown
+# Code Review Report
+
+## 1. Review Scope
+Changed files, diff size, and which version of the Stage 2 plan this is measured against.
+
+## 2. Five-Dimension Verdicts
+| Dimension | Verdict | Notes |
+|---|---|---|
+| Architecture | pass / issues | layering, coupling, extension points |
+| Conventions | pass / issues | naming, layout, comments, commit granularity |
+| Functionality | pass / issues | acceptance criteria covered, matches the plan |
+| Security | pass / issues | input validation, authorization, credentials, injection, log leakage |
+| Defects | pass / issues | null handling, races, resource release, error paths |
+
+## 3. Issue List
+| # | Severity | Location | Issue | Suggested fix |
+|---|---|---|---|---|
+| 1 | blocker | file:line | ... | ... |
+
+Severity: blocker (must be fixed before delivery) / suggestion (should be fixed, not blocking) / nit (style preference).
+
+## 4. Deviations from the Plan
+- ...
+
+## 5. Conclusion
+Approved / changes required, re-review (list the mandatory item numbers)
+```
