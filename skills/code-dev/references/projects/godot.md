@@ -1,16 +1,15 @@
 # Godot Project Reference
 
-Applies when `project.godot` sits at the project root. Only the directory structure is written so far; constraints, best practices and anti-patterns are placeholders, and a section that is not written imposes no rule.
+Applies when `project.godot` sits at the project root. The layout below is a recommended starting point, not a required migration target. Follow an existing project's established conventions unless the task calls for changing them. Rules marked **Must** are constraints; other guidance is a default preference.
 
-## Directory Structure
+## Recommended Directory Structure
 
 ```text
-res://                        # project root; runtime paths are res:// (read-only in exports) or user:// (save data)
+res://                        # project root; use user:// for persistent save data
 ├── project.godot             # engine version, autoloads, input map, display and rendering settings
-├── export_presets.cfg        # export targets; may hold signing keys, check before committing
+├── export_presets.cfg        # export targets; inspect for credentials before committing
 ├── icon.svg
-├── .gitignore                # must ignore .godot/ and export output (build/, *.pck, bundled binaries)
-├── .godot/                   # generated import cache and editor state — never edited, never committed
+├── .gitignore                # ignore .godot/ and project-specific local export output
 ├── scenes/
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/
@@ -27,38 +26,44 @@ res://                        # project root; runtime paths are res:// (read-onl
 └── addons/                   # third-party plugins, each with its own plugin.cfg
 ```
 
+The tree is illustrative. `.godot/` is generated local editor state and is not part of the authored project layout.
+
 ### File roles
 
 | Path | Authored | Notes |
 |---|---|---|
 | `project.godot` | yes, hand-edited only when needed | Settings are normally changed through the editor |
-| `.godot/` | no | Fully regenerated; deleting it is safe, editing it is not |
+| `.godot/` | no | Generated import cache and editor state; do not edit or commit. Deleting it is generally safe, but the editor may need to regenerate it |
 | `scenes/` | yes | A `.tscn` is the unit of composition; a node's behavior comes from its attached script |
 | `autoloads/` | yes | Global singleton scripts or scenes; each must be registered under `[autoload]` in `project.godot` |
 | `components/` | yes | Reusable behavior shared across scenes |
 | `scripts/` | yes | Scene-specific and other scripts that are not shared components |
-| `assets/` | yes | Imported media plus the `.import` sidecar files the editor generates next to them |
+| `assets/` | yes | Source media; the editor may generate `.import` sidecars next to source files, while imported cache data is kept under `.godot/` |
 | `resources/` | yes | Custom `Resource` classes and data-only `.tres` / `.res` assets |
-| `addons/` | vendor | Also holds `*.uid` / `*.import` files; treat as read-only unless the task is the plugin |
-| `*.uid` files | generated, committed | Godot 4.4+ writes one per script and scene; they must travel with the file |
+| `addons/` | usually vendor | Avoid editing third-party plugin source unless the task concerns that plugin. Handle generated metadata according to the project's version-control conventions |
+| `*.uid` files | generated | Godot 4.4+ may generate UID sidecars for scripts and scenes. Preserve and commit them when the project tracks them; follow the project's Godot version and existing convention |
 
-### Placement rules
+### Default placement preferences
 
-- New scenes go under the theme they belong to (`scenes/ui/`, `scenes/levels/`), not in the root.
-- A script lives beside the scene that uses it only when it belongs to no shared component; shared behavior goes in the top-level `components/`.
-- Global state goes in `autoloads/` and is registered in `project.godot` — a script placed there but not registered is dead weight.
-- Custom `Resource` classes and `.tres` / `.res` data assets go in the top-level `resources/`.
-- Imported media goes under `assets/<kind>/`, never beside scenes.
-- New top-level directories are a scope decision to raise in Stage 1, not something to add mid-diff.
+- Prefer grouping new scenes by role or theme (for example, `scenes/ui/` and `scenes/levels/`); follow the project's existing layout.
+- Keep scene-specific scripts beside their scenes when that matches the project. Put behavior shared across scenes in the project's established shared-code location (for example, `components/`).
+- If a project uses an `autoloads/` directory, register each global singleton in `[autoload]` in `project.godot`.
+- Prefer a shared location for custom `Resource` classes and `.tres` / `.res` data assets (for example, `resources/`).
+- Prefer grouping source media under a suitable assets directory; follow existing project conventions.
+- Confirm with the user before adding a top-level directory only when doing so would expand the agreed task scope.
 
 ## Constraints
 
-Not yet written.
+- **Must:** Do not commit `.godot/`; it contains generated local editor state.
+- **Must:** Do not commit credentials or signing secrets. Inspect `export_presets.cfg` and other export configuration before committing.
+- Prefer ignoring project-specific local export output over blanket patterns such as `*.pck` or all bundled binaries; first check whether the project intentionally versions those files.
 
 ## Best Practices
 
-Not yet written.
+- Use `user://` for persistent user data. Treat `res://` as read-only in exported projects unless the project's export/runtime setup explicitly supports otherwise.
+- Let the editor manage imported resources and generated metadata; do not hand-edit generated files unless the task specifically requires it.
 
 ## Anti-patterns
 
-Not yet written.
+- Treating this example layout as a reason to restructure an existing project.
+- Editing third-party addon source as part of an unrelated task.
