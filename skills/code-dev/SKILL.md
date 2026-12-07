@@ -118,19 +118,31 @@ The report contains commands actually run and results actually observed. Write f
 
 **End state**: the user agrees with the review conclusion.
 
-**Report sections**: verdict on five dimensions (architecture / conventions / functionality / security / defects) / issue severity / final conclusion.
+Review is the one stage the author must not do alone. You wrote the code and know why each choice was made, which is exactly the state in which a real defect reads as intentional. So the dimensions fan out to read-only `reviewer` children in parallel, and the parent keeps only the judgement — evidence packing, merging, severity, and the verdict.
 
-Severity: blocker (must be fixed before delivery) / suggestion (should be fixed, not blocking) / nit (style preference).
+**Pack the evidence first.** Reviewers have no shell and start with fresh context: they cannot run `git diff`, and they never saw this conversation. The parent therefore writes the full diff — tracked changes plus untracked files — to an absolute path the children can read (`$TMPDIR`, or a scratch directory in the project when the run spans separate temp roots), and hands every child the same packet: patch path and base ref, Stage 1 acceptance criteria, Stage 2 task breakdown, and the paths of the reference files loaded in Stage 1. Leave your own suspicions out of the packet; a child told what to find finds it, and a child told the code is fine stops looking.
 
-**The five dimensions can run in parallel.** They do not depend on each other, so they suit subagent fanout — one child per dimension, each given the same diff, the Stage 1 acceptance criteria, and the Stage 2 task breakdown, each returning its own issue list. For small changes, reading them yourself in sequence is faster; parallel is not mandatory.
+**Fan out one child per dimension.** For L2/L3, five `reviewer` children in a single parallel call — architecture / conventions / functionality / security / defects: `subagent({ workflow: "parallel", args: { tasks: [...] } })`, one keyed task per dimension, launched together rather than one call at a time. This stage is the standing authorization for that fanout. For L1, one `reviewer` covering all five: cheaper, and still independent, which is the whole point. Each brief names its dimension, the evidence it may use, and the output shape:
 
-Parallelism saves time, it does not transfer responsibility. The parent merges: dedupe, resolve contradicting verdicts, unify the severity scale, and produce one report. Review children are read-only and do not edit code; their brief states the dimension, the evidence they may use, and the output format (issue / severity / location / suggested fix).
+```
+issue / severity (blocker | suggestion | nit) / location file:line / evidence / suggested fix
+```
 
-Review must stay independent of the coding it reviews: re-read the diff and the Stage 1 acceptance criteria, then give a coverage verdict per criterion instead of only picking at syntax inside the change. That applies to your own code too, otherwise review degenerates into self-confirmation. The Stage 2 plan is the baseline — call out where the change deviates from it. Security checks look first at input validation, authorization, secrets and credentials, injection surface, and sensitive data in logs.
+plus "No issues found." when nothing qualifies. Children are read-only and never edit: their output is evidence, not repair. While they run, do the work that does not depend on them — confirm the patch covers every changed file, draft the review scope.
 
-The conclusion is either "approved" or "changes required, re-review" — no vague middle.
+**Merge into one verdict.** Dedupe, arbitrate where two dimensions contradict each other, unify the severity scale, and give a coverage verdict per acceptance criterion rather than a verdict on the diff in general. Re-check anything a child asserted but could not prove from the cited code — an unverified claim is not a finding. The Stage 2 plan is the baseline: note where the change deviates from it. Security looks first at input validation, authorization, secrets and credentials, injection surface, and sensitive data in logs.
 
-**Advance condition**: user approves → deliver. On "changes required", fix per the issue list and run review again; do not fix and ship in one motion.
+**Auto-fix the important issues, then re-review.** "Important" is decided by the merge, not by each child: a blocker is always fixed; a suggestion is fixed when the smallest correct fix stays inside files the diff already touches and changes no interface, data structure or plan decision; a nit is recorded, not fixed. That limit is what keeps the loop from quietly growing into a second round of feature work.
+
+Fixing runs under Stage 3's rules, not new ones: each issue becomes one `todo` entry, the smallest correct change, then the planned tests and a regression run must pass again before any re-review — a fix that breaks a test has not fixed anything. Two cases leave the loop instead of joining it: a fix needing an interface, data structure or plan change returns to Stage 2 with a revised plan, and one exposing a misread requirement returns to Stage 1. Auto-fixing either would bury a design decision inside a review response.
+
+Re-review only what changed: the dimensions whose issues were fixed, plus one child re-checking the whole diff for regressions the fixes introduced. Allow at most two fix-and-re-review cycles. If blockers survive the second, stop and put the remaining items to the user — by then the problem is the design, not the review, and a third cycle only spends tokens to arrive in the same place.
+
+**Report sections**: review scope and rounds / five-dimension verdicts / issue list with status / deviations from the plan / auto-fix log / final conclusion.
+
+The conclusion is either "approved" or "changes required" — no vague middle. Deferred suggestions and nits do not block approval; they are listed so the user can decide whether they are worth another cycle.
+
+**Advance condition**: user approves → deliver. Raise the gate with `ask_user`, recommended answer "approved". On "changes required" — the loop having stopped with blockers still open — the user chooses between another cycle and a design change; do not fix and ship in one motion.
 
 ## Writing the Reports
 

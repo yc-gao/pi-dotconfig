@@ -136,27 +136,38 @@ Pending user confirmation: do these results clear the way to review?
 # Code Review Report
 
 ## 1. Review Scope
-Changed files, diff size, and which version of the Stage 2 plan this is measured against.
+Changed files, diff size, patch path, base ref, and which version of the Stage 2 plan this is measured against.
 
-## 2. Five-Dimension Verdicts
-| Dimension | Verdict | Notes |
-|---|---|---|
-| Architecture | pass / issues | layering, coupling, extension points |
-| Conventions | pass / issues | naming, layout, comments, commit granularity |
-| Functionality | pass / issues | acceptance criteria covered, matches the plan |
-| Security | pass / issues | input validation, authorization, credentials, injection, log leakage |
-| Defects | pass / issues | null handling, races, resource release, error paths |
-
-## 3. Issue List
-| # | Severity | Location | Issue | Suggested fix |
+## 2. Review Rounds
+| Round | Reviewers (dimension or full-diff regression) | Issues raised | Fixed | Remaining |
 |---|---|---|---|---|
-| 1 | blocker | file:line | ... | ... |
+| 1 | ... | ... | ... | ... |
+
+## 3. Five-Dimension Verdicts
+| Dimension | Verdict | Reviewed in round | Notes |
+|---|---|---|---|
+| Architecture | pass / issues | 1 | layering, coupling, extension points |
+| Conventions | pass / issues | 1 | naming, layout, comments, commit granularity |
+| Functionality | pass / issues | 1 | acceptance criteria covered, matches the plan |
+| Security | pass / issues | 1 | input validation, authorization, credentials, injection, log leakage |
+| Defects | pass / issues | 1 | null handling, races, resource release, error paths |
+
+## 4. Issue List
+| # | Round | Severity | Location | Issue | Evidence | Suggested fix | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | blocker | file:line | ... | cited code or test | ... | fixed / open / deferred |
 
 Severity: blocker (must be fixed before delivery) / suggestion (should be fixed, not blocking) / nit (style preference).
 
-## 4. Deviations from the Plan
+## 5. Deviations from the Plan
 - ...
 
-## 5. Conclusion
-Approved / changes required, re-review (list the mandatory item numbers)
+## 6. Auto-Fix Log
+| Issue # | Change made | Files | Tests after the fix | Round re-reviewed |
+|---|---|---|---|---|
+
+Write "no auto-fixes this round" when the fix set was empty.
+
+## 7. Conclusion
+Approved / changes required (list the mandatory item numbers), plus the open suggestions and nits the user may still choose to fix.
 ```
