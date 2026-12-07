@@ -126,7 +126,7 @@ Some content resolves only inside an authenticated session, and yt-dlp sees that
 | A. Paste the `Cookie` header | The cookies the user copied out, for one site | Default. The user wants to expose nothing beyond that site |
 | B. `--cookies-from-browser` | Every cookie in the browser profile the user names | The user cannot copy a header, or one run spans several sites |
 
-**Ask before touching any cookie source.** Cookies are the user's live session and unlock everything the account can reach, so state which error made authentication necessary and use `ask_user` (type `single`) to let the user pick A or B. Never choose for them, never open a browser profile or request a header before their answer, never switch methods on your own when the chosen one fails, and never echo cookie data into a command line or a log.
+**Ask before touching any cookie source.** Cookies are the user's live session and unlock everything the account can reach, so state which error made authentication necessary and use `ask_question` (type `single`) to let the user pick A or B. Never choose for them, never open a browser profile or request a header before their answer, never switch methods on your own when the chosen one fails, and never echo cookie data into a command line or a log.
 
 #### A. Paste the `Cookie` header
 

@@ -85,7 +85,7 @@ async function executeMultiSelect(
 
 export default function (pi: ExtensionAPI) {
     pi.registerTool({
-        name: "ask_user",
+        name: "ask_question",
         label: "Ask User",
         executionMode: "sequential",
         description:
@@ -93,22 +93,22 @@ export default function (pi: ExtensionAPI) {
         promptSnippet:
             "Ask the user a question (free-text, single-select, or multi-select) and wait for the answer",
         promptGuidelines: [
-            "Use ask_user when a decision, preference, or missing detail must come from the human and cannot be inferred from the repository or the conversation.",
-            "When calling ask_user, pass `type: \"single\"` or `type: \"multi\"` with an `options` list instead of asking a numbered-options question in plain text.",
-            "Use ask_user with `type: \"single\"` or `type: \"multi\"` rather than guessing when a command would be destructive or ambiguous; ask_user results report `state` as `ok`, `cancelled`, or `error` separately, so handle cancellation instead of assuming an answer.",
-            "Use generate_file_from_input instead of ask_user when the user wants a file whose content they will type themselves; do not guess or invent that content.",
+            "Use ask_question when a decision, preference, or missing detail must come from the human and cannot be inferred from the repository or the conversation.",
+            "When calling ask_question, pass `type: \"single\"` or `type: \"multi\"` with an `options` list instead of asking a numbered-options question in plain text.",
+            "Use ask_question with `type: \"single\"` or `type: \"multi\"` rather than guessing when a command would be destructive or ambiguous; ask_question results report `state` as `ok`, `cancelled`, or `error` separately, so handle cancellation instead of assuming an answer.",
+            "Use generate_file_from_input instead of ask_question when the user wants a file whose content they will type themselves; do not guess or invent that content.",
         ],
         parameters: AskUserParamsSchema,
 
         async execute(_toolCallId, params: AskUserParams, signal: AbortSignal | undefined, _onUpdate, ctx: ExtensionToolContext): Promise<AgentToolResult<AskUserDetails>> {
             if (!ctx.hasUI) {
-                throw new Error("The 'ask_user' tool requires an interactive UI to be available.")
+                throw new Error("The 'ask_question' tool requires an interactive UI to be available.")
             }
             if (params.type === "multi" && ctx.mode !== "tui") {
-                throw new Error("The 'ask_user' tool only supports multi-select when the interactive terminal UI is in use.")
+                throw new Error("The 'ask_question' tool only supports multi-select when the interactive terminal UI is in use.")
             }
             if (params.type !== "text" && !params.options?.length) {
-                throw new Error("The 'ask_user' tool requires `options` when `type` is `single` or `multi`.")
+                throw new Error("The 'ask_question' tool requires `options` when `type` is `single` or `multi`.")
             }
 
             if (signal?.aborted) {

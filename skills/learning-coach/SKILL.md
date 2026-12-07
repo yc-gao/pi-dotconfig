@@ -35,7 +35,7 @@ Critical: any step that needs the user's decision must actually wait for their r
 
 ## Interaction rules
 
-Use `ask_user` for every decision point, and put exactly one question in each call — a second question in the same prompt splits attention and usually gets one of them answered carelessly.
+Use `ask_question` for every decision point, and put exactly one question in each call — a second question in the same prompt splits attention and usually gets one of them answered carelessly.
 
 - Prefer single-select or multi-select over free text; use free text when the space of good answers is genuinely open (the learning goal, an adjustment to the plan).
 - Do not use yes/no questions as comprehension checks (they leak the answer and measure nothing). Ask for a prediction, a classification, or an explanation, and offer concrete options on the same dimension.

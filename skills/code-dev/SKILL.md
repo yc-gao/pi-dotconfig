@@ -7,7 +7,7 @@ description: Run software work through four gated stages — requirement clarifi
 
 Every coding task runs the same path — **requirement clarification → planning → coding → code review** — and the gates are not process decoration. Once the direction is wrong, rework cost grows with progress: catching a misread requirement at clarification costs a paragraph of conversation, catching it at review costs the whole implementation. Confirming before each step is cheaper than repairing afterwards. This yields one hard requirement: the end state of each stage must be decidable. If you cannot say whether "this part is done", the gate is decorative and the report degenerates into ceremony.
 
-**How it operates.** The decidable end state is carried by a report — each stage ends with one (clarification report, plan report, test report, review report) — and each gate has exactly one action: wait for confirmation. Raise that confirmation with the `ask_user` tool (recommended answer as the first option) rather than ending the message on a bare question in prose; it makes the gate an explicit decision. No confirmation, no next stage. When the user asks for changes, rewrite the report within the same stage rather than "just tweaking a little first".
+**How it operates.** The decidable end state is carried by a report — each stage ends with one (clarification report, plan report, test report, review report) — and each gate has exactly one action: wait for confirmation. Raise that confirmation with the `ask_question` tool (recommended answer as the first option) rather than ending the message on a bare question in prose; it makes the gate an explicit decision. No confirmation, no next stage. When the user asks for changes, rewrite the report within the same stage rather than "just tweaking a little first".
 
 **Decide the size of the change before deciding how many gates to pass.** Grading is not about doing less work; it is about spending confirmation effort where it matters — a one-line config edit should not drag four reports behind it, while a change to a core data structure should not skip any.
 
@@ -59,7 +59,7 @@ This stage only clarifies: no code is written, no file is touched.
 **Clarify in rounds** — repeat until nothing uncertain or conflicting is left, five rounds at most:
 
 1. **Collect the uncertainty.** Before asking anything, list what is currently undetermined or contradictory: unstated purpose, competing readings, conflicting constraints, missing acceptance criteria, scope that could be read two ways.
-2. **Ask several questions per round.** One round is a cluster of *related* questions that get resolved together — not a single question, and not a form filled in at once. Each question is its own `ask_user` call, so the user answers them one at a time and the round costs them several turns. That is deliberate: an answer to question two is what makes question three askable, which is how a round resolves one cluster of uncertainty instead of harvesting guesses.
+2. **Ask several questions per round.** One round is a cluster of *related* questions that get resolved together — not a single question, and not a form filled in at once. Each question is its own `ask_question` call, so the user answers them one at a time and the round costs them several turns. That is deliberate: an answer to question two is what makes question three askable, which is how a round resolves one cluster of uncertainty instead of harvesting guesses.
 3. **Restate and judge after each round.** Rewrite the requirement as it now stands, then decide: stop when nothing uncertain or conflicting remains; open another round when the answers introduced new ambiguity or contradict each other.
 4. **Stop at five rounds.** If the requirement is still not pinned down after five, it is not a clarification problem — the requirement itself needs to be cut or decided elsewhere, so say that instead of opening round six.
 
@@ -144,7 +144,7 @@ Re-review only what changed: the dimensions whose issues were fixed, plus one ch
 
 The conclusion is either "approved" or "changes required" — no vague middle. Deferred suggestions and nits do not block approval; they are listed so the user can decide whether they are worth another cycle.
 
-**Advance condition**: user approves → deliver. Raise the gate with `ask_user`, recommended answer "approved". On "changes required" — the loop having stopped with blockers still open — the user chooses between another cycle and a design change; do not fix and ship in one motion.
+**Advance condition**: user approves → deliver. Raise the gate with `ask_question`, recommended answer "approved". On "changes required" — the loop having stopped with blockers still open — the user chooses between another cycle and a design change; do not fix and ship in one motion.
 
 ## Writing the Reports
 
