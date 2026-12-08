@@ -38,7 +38,15 @@ Who uses it, when, and what triggers it.
 
 Write "no reference matched" when nothing applied.
 
-## 7. Conclusion
+## 7. Project Documentation Read
+| Document | What it establishes | Read whole or section |
+|---|---|---|
+| `README.md` | ... | whole |
+| `docs/architecture.md` | ... | whole |
+
+Write "no project documentation" when the project has none, and say what the behavior was read from instead. List every document read up to this report, including the module-level ones read once the scope was fixed — Stage 2 plans against them. Note here any place where the documentation and the code disagree, since that changes what "done" means.
+
+## 8. Conclusion
 Pending user confirmation: is this understanding correct?
 ```
 
@@ -168,6 +176,12 @@ Severity: blocker (must be fixed before delivery) / suggestion (should be fixed,
 
 Write "no auto-fixes this round" when the fix set was empty.
 
-## 7. Conclusion
+## 7. Documentation Updates
+| Document | Section | Change made | Why the diff invalidated it |
+|---|---|---|---|
+
+Write "no documentation updates needed + reason" when the project has no documentation or nothing went stale. There is no deferred state: the updates belong to the change, and a report listing them as pending cannot also conclude "approved".
+
+## 8. Conclusion
 Approved / changes required (list the mandatory item numbers), plus the open suggestions and nits the user may still choose to fix.
 ```

@@ -9,7 +9,7 @@ Every coding task runs the same path — **requirement clarification → plannin
 
 ## Workflow
 
-**How it operates.** Four stages in a fixed order, each with one job: Stage 1 fixes what to build and what counts as done; Stage 2 cuts it into ordered tasks that each carry their own acceptance criteria; Stage 3 writes only what the plan says and proves it with a passing test run; Stage 4 reviews the diff against the plan and those criteria. Each stage ends with a report — clarification, plan, test, review — so the boundary is a decision rather than a pause, and the run advances only on your confirmation, raised with `ask_question` so the gate is an explicit choice. A report that cannot be judged means the stage is not finished: rewrite it in place instead of pressing on. Before the first question of Stage 1, the project's reference files are loaded (see *Loading References Before Stage 1*).
+**How it operates.** Four stages in a fixed order, each with one job: Stage 1 fixes what to build and what counts as done; Stage 2 cuts it into ordered tasks that each carry their own acceptance criteria; Stage 3 writes only what the plan says and proves it with a passing test run; Stage 4 reviews the diff against the plan and those criteria. Each stage ends with a report — clarification, plan, test, review — so the boundary is a decision rather than a pause, and the run advances only on your confirmation, raised with `ask_question` so the gate is an explicit choice. A report that cannot be judged means the stage is not finished: rewrite it in place instead of pressing on. Before the first question of Stage 1, load the matching reference files (see *Loading References*), then read the project's documentation (see *Project Documentation*).
 
 **Decide the size of the change before deciding how many gates to pass.** Grading is not about doing less work; it is about spending confirmation effort where it matters — a one-line config edit should not drag four reports behind it, while a change to a core data structure should not skip any.
 
@@ -37,7 +37,7 @@ This stage only clarifies: no code is written, no file is touched.
 
 **End state**: the user agrees on what to do, what not to do, and what counts as done. "Counts as done" must be decidable, otherwise the Stage 3 test report has nothing to compare against.
 
-**Report sections**: core purpose / usage scenario / scope boundary (explicitly listing what is out of scope) / acceptance criteria / open questions (each with a recommended answer) / references loaded and the constraints that shaped scope / conclusion pending confirmation.
+**Report sections**: core purpose / usage scenario / scope boundary (explicitly listing what is out of scope) / acceptance criteria / open questions (each with a recommended answer) / references loaded and the constraints that shaped scope / project documentation read / conclusion pending confirmation.
 
 **Advance condition**: user confirms → Stage 2. Resolve disagreement inside this stage; do not carry open questions forward, because they resurface as rework during coding.
 
@@ -62,7 +62,7 @@ Also settled here: trade-offs name the rejected alternative and why; the test st
 
 **End state**: the user agrees on the approach.
 
-**Report sections**: functional analysis / task breakdown / acceptance criteria per task / technical approach and trade-offs / risks / test strategy / rollback / conclusion pending confirmation.
+**Report sections**: change size and the test that decided it / functional analysis / task breakdown / acceptance criteria per task / technical approach and trade-offs / new logic declaration / risks / test strategy / rollback / conclusion pending confirmation.
 
 **Tasks go into `todo`**: once the plan is confirmed, write the task sequence into `todo` in dependency order, one entry per task. `todo` is the only progress ledger during execution; acceptance criteria stay in the plan report beside their tasks.
 
@@ -78,7 +78,7 @@ If coding reveals a flaw in the plan, return to Stage 2; if it reveals a misread
 
 **End state**: all tests pass.
 
-**Report sections**: test case list / commands run with real output / boundary and failure coverage / uncovered items and reasons / open issues / conclusion pending confirmation.
+**Report sections**: environment (branch or commit, dependency and runtime versions) / test case list / commands run with real output / boundary and failure coverage / uncovered items and reasons / open issues / conclusion pending confirmation.
 
 The report contains commands actually run and results actually observed. Write failures and skips as they are; "expected to pass" builds the review on a false premise.
 
@@ -88,7 +88,7 @@ The report contains commands actually run and results actually observed. Write f
 
 Review is the one stage the author must not do alone. You wrote the code and know why each choice was made, which is exactly the state in which a real defect reads as intentional. So the dimensions fan out to read-only `reviewer` children in parallel, and the parent keeps only the judgement — evidence packing, merging, severity, and the verdict.
 
-**Pack the evidence first.** Reviewers have no shell and start with fresh context: they cannot run `git diff`, and they never saw this conversation. The parent therefore writes the full diff — tracked changes plus untracked files — to an absolute path the children can read (`$TMPDIR`, or a scratch directory in the project when the run spans separate temp roots), and hands every child the same packet: patch path and base ref, Stage 1 acceptance criteria, Stage 2 task breakdown, and the paths of the reference files loaded in Stage 1. Leave your own suspicions out of the packet; a child told what to find finds it, and a child told the code is fine stops looking.
+**Pack the evidence first.** Reviewers have no shell and start with fresh context: they cannot run `git diff`, and they never saw this conversation. The parent therefore writes the full diff — tracked changes plus untracked files — to an absolute path the children can read (`$TMPDIR`, or a scratch directory in the project when the run spans separate temp roots), and hands every child the same packet: patch path and base ref, Stage 1 acceptance criteria, Stage 2 task breakdown, and the paths of the reference files loaded before Stage 1 plus the project documents read with them. Leave your own suspicions out of the packet; a child told what to find finds it, and a child told the code is fine stops looking.
 
 **Fan out one child per dimension.** For L2/L3, five `reviewer` children in a single parallel call — architecture / conventions / functionality / security / defects: `subagent({ workflow: "parallel", args: { tasks: [...] } })`, one keyed task per dimension, launched together rather than one call at a time. This stage is the standing authorization for that fanout. For L1, one `reviewer` covering all five: cheaper, and independent in the same way. Each brief names its dimension, the evidence it may use, and the output shape:
 
@@ -108,7 +108,7 @@ Re-review only what changed: the dimensions whose issues were fixed, plus one ch
 
 **End state**: the user agrees with the review conclusion.
 
-**Report sections**: review scope and rounds / five-dimension verdicts / issue list with status / deviations from the plan / auto-fix log / conclusion pending confirmation.
+**Report sections**: review scope and rounds / five-dimension verdicts / issue list with status / deviations from the plan / auto-fix log / documentation updates / conclusion pending confirmation.
 
 The conclusion is either "approved" or "changes required" — no vague middle. Deferred suggestions and nits do not block approval; they are listed so the user can decide whether they are worth another cycle.
 
@@ -120,7 +120,7 @@ Read `references/report-templates.md` for the full section skeletons of all four
 
 Reports are delivered in the conversation by default. When the user asks for a record, write it into a directory they name inside the project, defaulting to `docs/reports/<stage>-<date>.md`, creating the directory if it is missing.
 
-## Loading References Before Stage 1
+## Loading References
 
 Global rules come from reference files, not from memory. Before the first question of Stage 1, work out what kind of codebase this is and load **every** reference file that matches; they carry the constraints, design preferences, coding habits and anti-patterns the rest of the run has to respect.
 
@@ -149,3 +149,20 @@ Global rules come from reference files, not from memory. Before the first questi
 - Load the whole file before Stage 1, not the section that looks relevant to the first question.
 
 **When nothing matches**, run without a reference and say so in the clarification report. Do not invent rules, and do not write a new reference file mid-task — creating one is a scope decision to raise with the user. Inside an existing file, an unwritten or placeholder section imposes nothing: silence is not a prohibition.
+
+## Project Documentation
+
+Reference files supply outside rules; the project's own documentation supplies what this project is. What usually exists, and where to look for it: `README.md` at the root, a documentation directory (`docs/`, `doc/`), design notes, architecture or module docs, ADRs, API specs, contributor guides, and any doc set the README points at. Which of them must be read before Stage 1, and which wait for the scope, is the next block's rule.
+
+**Why it comes before Stage 1 rather than being looked up when a question arises.** Those documents usually carry the product definition, the architecture, and how responsibility divides across modules. That does two things the rest of the run depends on: a requirement that contradicts the documented architecture becomes a Stage 1 question instead of a Stage 3 surprise, and knowing which module already owns a behavior bounds the work before scope is negotiated — which is what keeps an apparently small change from being planned as a large one. Documentation is also the cheapest source of the interfaces and invariants the plan has to respect.
+
+**Read on evidence, not on assumption.** Check which documentation actually exists; do not assume a `docs/` directory or invent its contents. Before the first question of Stage 1, read `README.md` and the architecture and module-boundary documents; once the clarification rounds have fixed the scope, read the module-level documents for the affected area — still before the clarification report is issued, so that report lists everything the plan will rely on and Stage 2 is not planning against documents nobody opened. Reading everything up front is not thoroughness — before clarification the affected area is a guess. When a project has no documentation, say so in the clarification report and work from the code instead; that is an observation, not a blocker. When documentation and code disagree, the code is the truth for the current behavior, and the disagreement is worth raising in Stage 1 because it changes what "done" means.
+
+**Update the documentation before delivering the code.** For a project that has documentation, the docs are part of the deliverable, not a follow-up. After the last review round and before the review conclusion is put to the user, refresh every document the change made stale:
+
+- architecture and module boundaries — a new module, a moved responsibility, a changed dependency direction
+- interfaces and data shapes — API endpoints, function contracts, schemas, config keys, CLI flags, environment variables
+- `README.md` — setup steps, usage examples, the commands a user actually types
+- any document whose description of behavior the diff has invalidated
+
+Update from the diff, not from the plan: the plan states what should have happened, the code states what did. Documentation only, and only what the change touched — an unrelated stale paragraph is a suggestion to raise, not something to rewrite in this task. It happens after the last review round and before the `ask_question` approval gate — whether or not any issue was fixed — and it is not a fix-loop entry: no plan round is needed to append the entries to `todo`, the loop's same-files limit does not apply (documentation normally sits outside the code diff, and that is not a reason to skip it), and no test rerun is owed. Each stale document becomes one `todo` entry so the work is tracked, and the review report lists the edits under documentation updates and extends its review scope to those files, so the gate is taken on a diff that includes them. Work that would change an interface, a data structure or a module boundary is not a documentation update and goes back to Stage 2. It is not deferred to after delivery, where it does not happen at all.
