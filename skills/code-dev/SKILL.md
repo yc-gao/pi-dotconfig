@@ -29,11 +29,14 @@ This stage only clarifies: no code is written, no file is touched.
 **Clarify in rounds** — repeat until nothing uncertain or conflicting is left, five rounds at most:
 
 1. **Collect the uncertainty.** Before asking anything, list what is undetermined or contradictory: unstated purpose, competing readings, conflicting constraints, missing acceptance criteria, scope that could be read two ways.
-2. **Ask a cluster of related questions per round.** One round resolves one cluster together — not a single question, and not a whole form filled in at once. Each question is its own `ask_question` call, so the user answers them one at a time and a round costs several turns. That is deliberate: an answer to question two is what makes question three askable, which is how a round resolves one cluster of uncertainty instead of harvesting guesses.
+2. **Ask a cluster of related questions per round.** One round resolves one cluster together — not a single question, and not a whole form filled in at once. Produce the whole cluster up front: the questions are mutually independent, none requiring another's answer first, so fix all of them before asking instead of discovering the next one mid-round. That is deliberate: the cluster is settled as a set, and each answer is a decision rather than a guess harvested along the way.
 3. **Restate and judge after each round.** Rewrite the requirement as it now stands, then decide: stop when nothing uncertain or conflicting remains; open another round when the answers introduced new ambiguity or contradict each other.
 4. **Stop at five rounds.** If the requirement is still not pinned down, it is not a clarification problem — the requirement itself needs to be cut or decided elsewhere, so say that instead of opening round six.
 
-**How to ask**: do not hand the user open-ended questions. State your understanding, propose a recommended answer, and let them choose — that yields far better information than asking them to describe the requirement from scratch. Put the reading you want confirmed and the candidate scope choices into a `single` or `multi` select with your recommendation first, and reserve `text` for what genuinely has no enumerable options.
+**How to ask**: never hand the user a blank open-ended prompt — that pushes the job of designing the requirement back onto them. Instead, for each question, state the reading you currently hold, propose a recommended answer, and let them confirm or correct it.
+
+- **Form comes from enumerability.** Wherever options can be listed, put the reading to confirm and the candidate scope choices into a `single` or `multi` select with your recommendation first. Reserve `text` for what genuinely has no enumerable options.
+- **One call per question.** Deliver each question in its own `ask_question` call, sequentially, so the user answers them one at a time and a round costs several turns.
 
 **End state**: the user agrees on what to do, what not to do, and what counts as done. "Counts as done" must be decidable, otherwise the Stage 3 test report has nothing to compare against.
 
@@ -47,18 +50,14 @@ This stage only plans: how the work is cut, and what counts as done for each pie
 
 Planning succeeds or fails on the cut. A clean cut lets coding reason about one thing at a time; a vague one turns coding into designing while writing.
 
-Start with functional analysis and answer "which behaviors must come out right" — inputs, outputs, state and data flow, failure conditions, and where this connects to existing code. What this produces is behaviors, not files; register each behavior as a candidate task.
-
-Then break the candidates into simple tasks and order them:
-
-- Order by dependency, serial by default: one task's output is the next task's input.
-- Every task carries its own acceptance criteria — a statement of "done" that can be verified alone and reviewed as a diff on its own.
-- Tasks connect only through agreed interfaces; how each is implemented internally is coding's problem.
-- Size each task to "one thing you can hold in your head"; as a rule of thumb a single task's diff should fit one review pass.
-
-A task list that reads "edit a.ts / edit b.ts" is a signal that the functional analysis has not happened yet. If the work will not break down, or a task yields no acceptance criteria, the feature is not understood — go back to Stage 1 rather than carrying a vague cut into coding.
-
-Also settled here: trade-offs name the rejected alternative and why; the test strategy is decided now rather than improvised while coding; any new logic the plan introduces (tiering, abstraction, extra scripts) is called out separately for approval.
+1. **Analyze function first.** Answer "which behaviors must come out right" — inputs, outputs, state and data flow, failure conditions, and where this connects to existing code. What this produces is behaviors, not files; register each behavior as a candidate task.
+2. **Cut the candidates into tasks and order them.**
+   - Order by dependency, serial by default: one task's output is the next task's input.
+   - Every task carries its own acceptance criteria — a statement of "done" that can be verified alone and reviewed as a diff on its own.
+   - Tasks connect only through agreed interfaces; how each is implemented internally is coding's problem.
+   - Size each task to "one thing you can hold in your head"; as a rule of thumb a single task's diff should fit one review pass.
+3. **Check the cut before leaving.** A task list that reads "edit a.ts / edit b.ts" is a signal that the functional analysis has not happened yet. If the work will not break down, or a task yields no acceptance criteria, the feature is not understood — go back to Stage 1 rather than carrying a vague cut into coding.
+4. **Settle the plan's own decisions.** Trade-offs name the rejected alternative and why; the test strategy is decided now rather than improvised while coding; any new logic the plan introduces (tiering, abstraction, extra scripts) is called out separately for approval.
 
 **End state**: the user agrees on the approach.
 
