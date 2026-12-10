@@ -41,7 +41,8 @@ export const AskQuestionParams = Type.Object({
         Type.Literal("text", { description: "Free-text input." }),
         Type.Literal("single", { description: "Single-select choice." }),
     ], {
-        description: "",
+        description:
+            "Kind of answer to collect: `text` for free-text input, `single` to pick one of `options`.",
     }),
     options: Type.Optional(
         Type.Array(Type.String(), {
@@ -54,9 +55,11 @@ export const AskQuestionParams = Type.Object({
 export default function (pi: ExtensionAPI) {
     pi.registerTool({
         name: "ask_question",
-        label: "Ask User",
+        label: "Ask Question",
         executionMode: "sequential",
-        description: "",
+        description:
+            "Ask the user a question in an interactive UI dialog and wait for their answer. " +
+            "Use when a decision, a choice between options, or free-text input must come from the human.",
         parameters: AskQuestionParams,
 
         async execute(_toolCallId, params, signal: AbortSignal | undefined, _onUpdate, ctx) {
