@@ -7,7 +7,7 @@ interface AskQuestionDetail {
     options?: string[];
 
     state: "cancelled" | "ok";
-    answer?: string;
+    response?: string;
 }
 
 function buildCancelledResponse(params: any): { content: any[], details: AskQuestionDetail } {
@@ -22,15 +22,15 @@ function buildCancelledResponse(params: any): { content: any[], details: AskQues
     }
 }
 
-function buildOkResponse(params: any, answer: string): { content: any[], details: AskQuestionDetail } {
+function buildOkResponse(params: any, response: string): { content: any[], details: AskQuestionDetail } {
     return {
-        content: [{ type: "text", text: `User answered: ${answer}` }],
+        content: [{ type: "text", text: `User responded: ${response}` }],
         details: {
             question: params.question,
             type: params.type,
             options: params.options,
             state: 'ok',
-            answer
+            response
         } as AskQuestionDetail
     }
 }
@@ -74,18 +74,18 @@ export default function (pi: ExtensionAPI) {
                 return buildCancelledResponse(params);
             }
 
-            let answer: string | undefined;
+            let response: string | undefined;
             if (params.type === "text") {
-                answer = await ctx.ui.input(params.question, undefined, { signal });
+                response = await ctx.ui.input(params.question, undefined, { signal });
             } else {
-                answer = await ctx.ui.select(params.question, params.options as string[], { signal })
+                response = await ctx.ui.select(params.question, params.options as string[], { signal })
             }
 
-            if (answer === undefined) {
+            if (response === undefined) {
                 return buildCancelledResponse(params);
             }
 
-            return buildOkResponse(params, answer);
+            return buildOkResponse(params, response);
         }
     })
 }
