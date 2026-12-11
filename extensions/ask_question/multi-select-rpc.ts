@@ -1,3 +1,4 @@
+// TODO: review
 import { type ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 
 import { forDisplay, collectSelected, toggleSelection } from "./utils.ts";

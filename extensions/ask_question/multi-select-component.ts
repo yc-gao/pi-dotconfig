@@ -1,3 +1,4 @@
+// TODO: review
 import { type Theme } from "@earendil-works/pi-coding-agent";
 import {
     type Component,
