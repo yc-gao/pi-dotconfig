@@ -3,13 +3,6 @@ import { replaceControlCharacters, stripTerminalSequences } from "@earendil-work
 
 import type { AskQuestionDetail, AskQuestionRequest } from "./types.ts";
 
-/**
- * Model-supplied text is displayed, never returned: strip control sequences so
- * an option cannot repaint the frame, forge its own row, or emit a newline.
- */
-export function forDisplay(text: string): string {
-    return replaceControlCharacters(stripTerminalSequences(text));
-}
 
 export function buildCancelledResult(params: AskQuestionRequest): AgentToolResult<AskQuestionDetail> {
     return {
@@ -65,6 +58,14 @@ export function buildSelectedResult(params: AskQuestionRequest, response: string
             response
         }
     };
+}
+
+/**
+ * Model-supplied text is displayed, never returned: strip control sequences so
+ * an option cannot repaint the frame, forge its own row, or emit a newline.
+ */
+export function forDisplay(text: string): string {
+    return replaceControlCharacters(stripTerminalSequences(text));
 }
 
 export function toggleSelection(selected: Set<number>, index: number): void {
