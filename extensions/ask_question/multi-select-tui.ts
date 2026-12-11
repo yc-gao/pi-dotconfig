@@ -1,12 +1,3 @@
-/**
- * AskQuestion — multi-select for the interactive TUI.
- *
- * A checkbox list rendered through `ctx.ui.custom`. Movement, paging and
- * confirm/cancel keys come from the `tui.select.*` bindings (up/down, enter,
- * escape or ctrl+c by default) so remapped and vim-style setups keep working;
- * space toggles the row under the cursor.
- */
-
 import { type ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 import {
     Key,
@@ -17,8 +8,7 @@ import {
     wrapTextWithAnsi,
 } from "@earendil-works/pi-tui";
 
-import { forDisplay } from "./response.ts";
-import { collectSelected, toggleSelection } from "./selection.ts";
+import { forDisplay, collectSelected, toggleSelection } from "./utils.ts";
 
 export async function selectMultipleViaCustom(
     ctx: ExtensionToolContext,

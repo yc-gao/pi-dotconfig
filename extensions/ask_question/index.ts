@@ -1,20 +1,9 @@
-/**
- * ask_question tool entry point: the parameter schema, the tool registration
- * and the branch that picks a multi-select implementation for the current mode.
- *
- * - types.ts               result and request shapes, owned by response.ts
- * - response.ts            answer formatting, display sanitising, result builders
- * - selection.ts           helpers over a Set of option indices
- * - multi-select-tui.ts    checkbox list rendered through ctx.ui.custom
- * - multi-select-rpc.ts    repeated ctx.ui.select loop for non-TUI modes
- */
-
 import { type ExtensionAPI, type ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
 import { selectMultipleViaSelect } from "./multi-select-rpc.ts";
 import { selectMultipleViaCustom } from "./multi-select-tui.ts";
-import { buildCancelledResult, buildOkResult } from "./response.ts";
+import { buildCancelledResult, buildOkResult } from "./utils.ts";
 
 export const AskQuestionParams = Type.Object({
     question: Type.String({ description: "The question to ask the user." }),
@@ -70,13 +59,14 @@ export default function (pi: ExtensionAPI) {
                 return buildCancelledResult(params);
             }
 
+            // TODO: review
             let response: string | string[] | undefined;
             if (params.type === "text") {
                 response = await ctx.ui.input(params.question, undefined, { signal });
-            } else if (params.type === "multi") {
-                response = await selectMultiple(ctx, params.question, params.options ?? [], signal);
-            } else {
+            } else if (params.type === "single") {
                 response = await ctx.ui.select(params.question, params.options ?? [], { signal });
+            } else {
+                response = await selectMultiple(ctx, params.question, params.options ?? [], signal);
             }
 
             if (response === undefined) {

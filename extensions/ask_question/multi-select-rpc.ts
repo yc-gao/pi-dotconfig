@@ -1,15 +1,6 @@
-/**
- * AskQuestion — multi-select for non-TUI modes.
- *
- * Repeatedly shows every option, marks the picked ones, and treats picking a
- * marked option again as unmarking it. Rows carry their index so a pick maps
- * back to exactly one option even when two options share the same text.
- */
-
 import { type ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 
-import { forDisplay } from "./response.ts";
-import { collectSelected, toggleSelection } from "./selection.ts";
+import { forDisplay, collectSelected, toggleSelection } from "./utils.ts";
 
 /** Trailing row the loop uses to finish the dialog. */
 const MULTI_DONE_LABEL = "→ Done";

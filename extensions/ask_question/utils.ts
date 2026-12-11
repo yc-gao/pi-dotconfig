@@ -1,24 +1,20 @@
-/**
- * AskQuestion — results and display text.
- *
- * `formatResponseText` and the builders turn an answer into the tool result;
- * `forDisplay` sanitises model-supplied text before either multi-select module
- * puts it in a dialog. Nothing here sanitises the result content itself: the
- * answer the user picked is returned verbatim.
- */
-
 import { type AgentToolResult } from "@earendil-works/pi-coding-agent";
 import { replaceControlCharacters, stripTerminalSequences } from "@earendil-works/pi-tui";
 
 import type { AskQuestionDetail, AskQuestionRequest } from "./types.ts";
 
+// TODO: review
 function formatResponseText(response: string | string[]): string {
     if (Array.isArray(response)) {
-        return response.length > 0
-            ? `User responded: ${response.join(", ")}`
-            : "User selected no options.";
+        if (response.length === 0) {
+            return "User selected no options.";
+        } else if (response.length === 1) {
+            return `User selected: ${response[0]}`;
+        } else {
+            return `User selected:\n${response.map(item => `- ${item}`).join("\n")}`
+        }
     }
-    return `User responded: ${response}`;
+    return `User answered: ${response}`;
 }
 
 /**
@@ -55,4 +51,17 @@ export function buildOkResult(
             response
         }
     };
+}
+
+export function toggleSelection(selected: Set<number>, index: number): void {
+    if (selected.has(index)) {
+        selected.delete(index);
+    } else {
+        selected.add(index);
+    }
+}
+
+/** Selected indices as values, in the original `options` order. */
+export function collectSelected(options: string[], selected: Set<number>): string[] {
+    return options.filter((_, index) => selected.has(index));
 }
