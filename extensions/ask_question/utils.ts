@@ -3,20 +3,6 @@ import { replaceControlCharacters, stripTerminalSequences } from "@earendil-work
 
 import type { AskQuestionDetail, AskQuestionRequest } from "./types.ts";
 
-// TODO: review
-function formatResponseText(response: string | string[]): string {
-    if (Array.isArray(response)) {
-        if (response.length === 0) {
-            return "User selected no options.";
-        } else if (response.length === 1) {
-            return `User selected: ${response[0]}`;
-        } else {
-            return `User selected:\n${response.map(item => `- ${item}`).join("\n")}`
-        }
-    }
-    return `User answered: ${response}`;
-}
-
 /**
  * Model-supplied text is displayed, never returned: strip control sequences so
  * an option cannot repaint the frame, forge its own row, or emit a newline.
