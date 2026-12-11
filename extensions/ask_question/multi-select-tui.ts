@@ -59,37 +59,6 @@ export async function selectMultipleViaCustom(
                 done(value);
             };
 
-            function handleInput(data: string) {
-                const paged = getSelectPageIndex(keybindings, data, cursor, options.length, pagingBudget());
-                if (paged !== undefined) {
-                    cursor = paged;
-                    refresh();
-                    return;
-                }
-                if (keybindings.matches(data, "tui.select.up")) {
-                    cursor = Math.max(0, cursor - 1);
-                    refresh();
-                    return;
-                }
-                if (keybindings.matches(data, "tui.select.down")) {
-                    cursor = Math.min(options.length - 1, cursor + 1);
-                    refresh();
-                    return;
-                }
-                if (matchesKey(data, Key.space)) {
-                    toggleSelection(selected, cursor);
-                    refresh();
-                    return;
-                }
-                if (keybindings.matches(data, "tui.select.confirm")) {
-                    finish(collectSelected(options, selected));
-                    return;
-                }
-                if (keybindings.matches(data, "tui.select.cancel")) {
-                    finish(undefined);
-                }
-            }
-
             function render(width: number): string[] {
                 // Every pi-tui component keys its cache on width: a resize
                 // re-renders without calling `invalidate()`. Height matters too,
@@ -181,6 +150,37 @@ export async function selectMultipleViaCustom(
                 cached = lines;
                 cachedKey = cacheKey;
                 return lines;
+            }
+
+            function handleInput(data: string) {
+                const paged = getSelectPageIndex(keybindings, data, cursor, options.length, pagingBudget());
+                if (paged !== undefined) {
+                    cursor = paged;
+                    refresh();
+                    return;
+                }
+                if (keybindings.matches(data, "tui.select.up")) {
+                    cursor = Math.max(0, cursor - 1);
+                    refresh();
+                    return;
+                }
+                if (keybindings.matches(data, "tui.select.down")) {
+                    cursor = Math.min(options.length - 1, cursor + 1);
+                    refresh();
+                    return;
+                }
+                if (matchesKey(data, Key.space)) {
+                    toggleSelection(selected, cursor);
+                    refresh();
+                    return;
+                }
+                if (keybindings.matches(data, "tui.select.confirm")) {
+                    finish(collectSelected(options, selected));
+                    return;
+                }
+                if (keybindings.matches(data, "tui.select.cancel")) {
+                    finish(undefined);
+                }
             }
 
             return {
