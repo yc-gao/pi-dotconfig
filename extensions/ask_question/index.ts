@@ -3,7 +3,7 @@ import { Type } from "typebox";
 
 import { selectMultipleViaSelect } from "./multi-select-rpc.ts";
 import { selectMultipleViaCustom } from "./multi-select-tui.ts";
-import { buildCancelledResult, buildOkResult } from "./utils.ts";
+import { buildCancelledResult, buildFreeTextResult, buildSelectedResult } from "./utils.ts";
 
 export const AskQuestionParams = Type.Object({
     question: Type.String({ description: "The question to ask the user." }),
@@ -59,21 +59,13 @@ export default function (pi: ExtensionAPI) {
                 return buildCancelledResult(params);
             }
 
-            // TODO: review
-            let response: string | string[] | undefined;
             if (params.type === "text") {
-                response = await ctx.ui.input(params.question, undefined, { signal });
+                return buildFreeTextResult(params, await ctx.ui.input(params.question, undefined, { signal }));
             } else if (params.type === "single") {
-                response = await ctx.ui.select(params.question, params.options ?? [], { signal });
+                return buildSelectedResult(params, await ctx.ui.select(params.question, params.options ?? [], { signal }));
             } else {
-                response = await selectMultiple(ctx, params.question, params.options ?? [], signal);
+                return buildSelectedResult(params, await selectMultiple(ctx, params.question, params.options ?? [], signal));
             }
-
-            if (response === undefined) {
-                return buildCancelledResult(params);
-            }
-
-            return buildOkResult(params, response);
         }
     });
 }

@@ -37,12 +37,40 @@ export function buildCancelledResult(params: AskQuestionRequest): AgentToolResul
     };
 }
 
-export function buildOkResult(
-    params: AskQuestionRequest,
-    response: string | string[],
-): AgentToolResult<AskQuestionDetail> {
+export function buildFreeTextResult(params: AskQuestionRequest, response?: string): AgentToolResult<AskQuestionDetail> {
+    if (response === undefined) {
+        return buildCancelledResult(params);
+    }
     return {
-        content: [{ type: "text", text: formatResponseText(response) }],
+        content: [{ type: "text", text: `User answered: ${response}` }],
+        details: {
+            question: params.question,
+            type: params.type,
+            options: params.options,
+            state: "ok",
+            response
+        }
+    };
+}
+
+export function buildSelectedResult(params: AskQuestionRequest, response: string | string[] | undefined): AgentToolResult<AskQuestionDetail> {
+    if (response === undefined) {
+        return buildCancelledResult(params);
+    }
+    if (!Array.isArray(response)) {
+        response = [response];
+    }
+
+    let responseText: string;
+    if (response.length === 0) {
+        responseText = "User selected no options.";
+    } else if (response.length === 1) {
+        responseText = `User selected: ${response[0]}`;
+    } else {
+        responseText = `User selected:\n${response.map(item => `- ${item}`).join("\n")}`;
+    }
+    return {
+        content: [{ type: "text", text: responseText }],
         details: {
             question: params.question,
             type: params.type,
