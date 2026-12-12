@@ -14,9 +14,9 @@ res://                        # project root; use user:// for persistent save da
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/
 │   └── ui/
-├── autoloads/                # singletons, each registered under [autoload] in project.godot
 ├── components/               # reusable behavior shared across scenes
 ├── scripts/                  # scene-specific and other non-component scripts
+|   ├── autoloads/            # singletons, each registered under [autoload] in project.godot
 ├── assets/
 │   ├── sprites/
 │   ├── audio/
@@ -35,9 +35,9 @@ The tree is illustrative. `.godot/` is generated local editor state and is not p
 | `project.godot` | yes, hand-edited only when needed | Settings are normally changed through the editor |
 | `.godot/` | no | Generated import cache and editor state; do not edit or commit. Deleting it is generally safe, but the editor may need to regenerate it |
 | `scenes/` | yes | A `.tscn` is the unit of composition; a node's behavior comes from its attached script |
-| `autoloads/` | yes | Global singleton scripts or scenes; each must be registered under `[autoload]` in `project.godot` |
 | `components/` | yes | Reusable behavior shared across scenes |
 | `scripts/` | yes | Scene-specific and other scripts that are not shared components |
+| `scripts/autoloads/` | yes | Global singleton scripts or scenes; each must be registered under `[autoload]` in `project.godot` |
 | `assets/` | yes | Source media; the editor may generate `.import` sidecars next to source files, while imported cache data is kept under `.godot/` |
 | `resources/` | yes | Custom `Resource` classes and data-only `.tres` / `.res` assets |
 | `addons/` | usually vendor | Avoid editing third-party plugin source unless the task concerns that plugin. Handle generated metadata according to the project's version-control conventions |
@@ -47,7 +47,7 @@ The tree is illustrative. `.godot/` is generated local editor state and is not p
 
 - Prefer grouping new scenes by role or theme (for example, `scenes/ui/` and `scenes/levels/`); follow the project's existing layout.
 - Keep scene-specific scripts beside their scenes when that matches the project. Put behavior shared across scenes in the project's established shared-code location (for example, `components/`).
-- If a project uses an `autoloads/` directory, register each global singleton in `[autoload]` in `project.godot`.
+- If a project uses an `scripts/autoloads/` directory, register each global singleton in `[autoload]` in `project.godot`.
 - Prefer a shared location for custom `Resource` classes and `.tres` / `.res` data assets (for example, `resources/`).
 - Prefer grouping source media under a suitable assets directory; follow existing project conventions.
 - Confirm with the user before adding a top-level directory only when doing so would expand the agreed task scope.
