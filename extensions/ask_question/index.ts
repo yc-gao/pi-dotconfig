@@ -1,9 +1,9 @@
-import { type ExtensionAPI, type ExtensionToolContext } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, type ExtensionToolContext, type AgentToolResult } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
 import { selectMultipleViaSelect } from "./multi-select-rpc.ts";
 import { selectMultipleViaCustom } from "./multi-select-tui.ts";
-import { buildCancelledResult, buildFreeTextResult, buildSelectedResult } from "./utils.ts";
+import type { AskQuestionDetail, AskQuestionRequest } from "./types.ts";
 
 export const AskQuestionParams = Type.Object({
     question: Type.String({ description: "The question to ask the user." }),
@@ -24,16 +24,60 @@ export const AskQuestionParams = Type.Object({
     ),
 });
 
-async function selectMultiple(
-    ctx: ExtensionToolContext,
-    question: string,
-    options: string[],
-    signal?: AbortSignal,
-): Promise<string[] | undefined> {
-    if (ctx.mode === "tui") {
-        return selectMultipleViaCustom(ctx, question, options, signal);
+function buildCancelledResult(params: AskQuestionRequest): AgentToolResult<AskQuestionDetail> {
+    return {
+        content: [{ type: "text", text: "User cancelled." }],
+        details: {
+            question: params.question,
+            type: params.type,
+            options: params.options,
+            state: "cancelled",
+        }
+    };
+}
+
+function buildFreeTextResult(params: AskQuestionRequest, response?: string): AgentToolResult<AskQuestionDetail> {
+    if (response === undefined) {
+        return buildCancelledResult(params);
     }
-    return selectMultipleViaSelect(ctx, question, options, signal);
+    return {
+        content: [{ type: "text", text: `User answered: ${response}` }],
+        details: {
+            question: params.question,
+            type: params.type,
+            options: params.options,
+            state: "ok",
+            response
+        }
+    };
+}
+
+function buildSelectedResult(params: AskQuestionRequest, response: string | string[] | undefined): AgentToolResult<AskQuestionDetail> {
+    if (response === undefined) {
+        return buildCancelledResult(params);
+    }
+    if (!Array.isArray(response)) {
+        response = [response];
+    }
+
+    let responseText: string;
+    if (response.length === 0) {
+        responseText = "User selected no options.";
+    } else if (response.length === 1) {
+        responseText = `User selected: ${response[0]}`;
+    } else {
+        responseText = `User selected:\n${response.map(item => `- ${item}`).join("\n")}`;
+    }
+    return {
+        content: [{ type: "text", text: responseText }],
+        details: {
+            question: params.question,
+            type: params.type,
+            options: params.options,
+            state: "ok",
+            response
+        }
+    };
 }
 
 export default function (pi: ExtensionAPI) {
@@ -64,7 +108,13 @@ export default function (pi: ExtensionAPI) {
             } else if (params.type === "single") {
                 return buildSelectedResult(params, await ctx.ui.select(params.question, params.options ?? [], { signal }));
             } else {
-                return buildSelectedResult(params, await selectMultiple(ctx, params.question, params.options ?? [], signal));
+                let response: string[] | undefined;
+                if (ctx.mode === "tui") {
+                    response = await selectMultipleViaCustom(ctx, params.question, params.options ?? [], signal);
+                } else {
+                    response = await selectMultipleViaSelect(ctx, params.question, params.options ?? [], signal);
+                }
+                return buildSelectedResult(params, response);
             }
         }
     });

@@ -1,7 +1,5 @@
 import { type ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 
-import { collectSelected, toggleSelection } from "./utils.ts";
-
 const MULTI_DONE_LABEL = "→ Finish selection (done)";
 
 export async function selectMultipleViaSelect(
@@ -27,13 +25,16 @@ export async function selectMultipleViaSelect(
             return undefined;
         }
         if (picked === MULTI_DONE_LABEL) {
-            return collectSelected(options, selected);
+            return options.filter((_, index) => selected.has(index));
         } else {
             const index = rows.indexOf(picked);
             if (index < 0 || index >= rows.length) {
                 return undefined;
             }
-            toggleSelection(selected, index);
+            // Toggle the selection for the chosen index.
+            if (!selected.delete(index)) {
+                selected.add(index);
+            }
         }
     }
 }
