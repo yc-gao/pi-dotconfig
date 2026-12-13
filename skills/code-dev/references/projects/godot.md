@@ -14,9 +14,10 @@ res://                        # project root: authored files live here, persiste
 ├── scenes/                   # scene files; each .tscn owns a node tree that scripts attach to
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/               # level and world scenes, with their level-specific sub-scenes
-│   ├── ui/                   # screens, HUDs, menus, dialogs, and other Control-based scenes
+│   └── ui/                   # screens, HUDs, menus, dialogs, and other Control-based scenes
 ├── scripts/                  # scripts that are not bound to a component scene
 │   ├── autoloads/            # singletons, each registered under [autoload] in project.godot
+│   ├── levels/               # scripts for scenes under scenes/levels/
 │   └── ui/                   # scripts for scenes under scenes/ui/
 ├── assets/                   # imported source media, reached through scenes and resources, not code
 │   ├── sprites/              # 2D textures, spritesheets, atlases, and animation frames
