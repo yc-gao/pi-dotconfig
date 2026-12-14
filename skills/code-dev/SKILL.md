@@ -9,7 +9,7 @@ Every coding task runs the same path — **requirement clarification → plannin
 
 ## Workflow
 
-**How it operates.** Four stages in a fixed order, each with one job: Stage 1 fixes what to build and what counts as done; Stage 2 cuts it into ordered tasks that each carry their own acceptance criteria; Stage 3 writes only what the plan says and proves it with a passing test run; Stage 4 reviews the diff against the plan and those criteria. Each stage ends with a report — clarification, plan, test, review — so the boundary is a decision rather than a pause, and the run advances only on your confirmation, raised with `ask_question` so the gate is an explicit choice. A report that cannot be judged means the stage is not finished: rewrite it in place instead of pressing on. Before the first question of Stage 1, load the matching reference files (see *Loading References*), then read the project's documentation (see *Project Documentation*).
+**How it operates.** Four stages in a fixed order, each with one job: Stage 1 fixes what to build and what counts as done; Stage 2 cuts it into ordered tasks that each carry their own acceptance criteria; Stage 3 writes only what the plan says and proves it with a passing test run; Stage 4 reviews the diff against the plan and those criteria. Each stage ends with a report — clarification, plan, test, review — so the boundary is a decision rather than a pause, and the run advances only on your confirmation, so the gate is an explicit choice. A report that cannot be judged means the stage is not finished: rewrite it in place instead of pressing on. Before the first question of Stage 1, load the matching reference files (see *Loading References*), then read the project's documentation (see *Project Documentation*).
 
 **Decide the size of the change before deciding how many gates to pass.** Grading is not about doing less work; it is about spending confirmation effort where it matters — a one-line config edit should not drag four reports behind it, while a change to a core data structure should not skip any.
 
@@ -33,10 +33,9 @@ This stage only clarifies: no code is written, no file is touched.
 3. **Restate and judge after each round.** Rewrite the requirement as it now stands, then decide: stop when nothing uncertain or conflicting remains; open another round when the answers introduced new ambiguity or contradict each other.
 4. **Stop at five rounds.** If the requirement is still not pinned down, it is not a clarification problem — the requirement itself needs to be cut or decided elsewhere, so say that instead of opening round six.
 
-**How to ask**: never hand the user a blank open-ended prompt — that pushes the job of designing the requirement back onto them. Instead, for each question, state the reading you currently hold, propose a recommended answer, and let them confirm or correct it.
+**How to ask**: never hand the user a blank open-ended prompt — that pushes the job of designing the requirement back onto them. Instead, for each question, state the reading you currently hold and let them confirm or correct it; the form of the question — enumerable options into a select with the recommendation first, `text` only when nothing can be listed — follows the global confirmation rule, not habit.
 
-- **Form comes from enumerability.** Wherever options can be listed, put the reading to confirm and the candidate scope choices into a `single` or `multi` select with your recommendation first. Reserve `text` for what genuinely has no enumerable options.
-- **One call per question.** Deliver each question in its own `ask_question` call, sequentially, so the user answers them one at a time and a round costs several turns.
+- **One question per turn.** Put each question in its own turn, sequentially, so the user answers them one at a time and a round costs several turns.
 
 **End state**: the user agrees on what to do, what not to do, and what counts as done. "Counts as done" must be decidable, otherwise the Stage 3 test report has nothing to compare against.
 
@@ -111,7 +110,7 @@ Re-review only what changed: the dimensions whose issues were fixed, plus one ch
 
 The conclusion is either "approved" or "changes required" — no vague middle. Deferred suggestions and nits do not block approval; they are listed so the user can decide whether they are worth another cycle.
 
-**Advance condition**: user approves → deliver. Raise the gate with `ask_question`, recommended answer "approved". On "changes required" — the loop having stopped with blockers still open — the user chooses between another cycle and a design change; do not fix and ship in one motion.
+**Advance condition**: user approves → deliver. Raise the gate as an explicit choice, `approved` first per the global confirmation rule. On "changes required" — the loop having stopped with blockers still open — the user chooses between another cycle and a design change; do not fix and ship in one motion.
 
 ### Writing the Reports
 
@@ -164,4 +163,4 @@ Reference files supply outside rules; the project's own documentation supplies w
 - `README.md` — setup steps, usage examples, the commands a user actually types
 - any document whose description of behavior the diff has invalidated
 
-Update from the diff, not from the plan: the plan states what should have happened, the code states what did. Documentation only, and only what the change touched — an unrelated stale paragraph is a suggestion to raise, not something to rewrite in this task. It happens after the last review round and before the `ask_question` approval gate — whether or not any issue was fixed — and it is not a fix-loop entry: no plan round is needed to append the entries to `todo`, the loop's same-files limit does not apply (documentation normally sits outside the code diff, and that is not a reason to skip it), and no test rerun is owed. Each stale document becomes one `todo` entry so the work is tracked, and the review report lists the edits under documentation updates and extends its review scope to those files, so the gate is taken on a diff that includes them. Work that would change an interface, a data structure or a module boundary is not a documentation update and goes back to Stage 2. It is not deferred to after delivery, where it does not happen at all.
+Update from the diff, not from the plan: the plan states what should have happened, the code states what did. Documentation only, and only what the change touched — an unrelated stale paragraph is a suggestion to raise, not something to rewrite in this task. It happens after the last review round and before the approval gate — whether or not any issue was fixed — and it is not a fix-loop entry: no plan round is needed to append the entries to `todo`, the loop's same-files limit does not apply (documentation normally sits outside the code diff, and that is not a reason to skip it), and no test rerun is owed. Each stale document becomes one `todo` entry so the work is tracked, and the review report lists the edits under documentation updates and extends its review scope to those files, so the gate is taken on a diff that includes them. Work that would change an interface, a data structure or a module boundary is not a documentation update and goes back to Stage 2. It is not deferred to after delivery, where it does not happen at all.

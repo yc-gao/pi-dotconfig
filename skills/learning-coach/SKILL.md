@@ -35,9 +35,9 @@ Critical: any step that needs the user's decision must actually wait for their r
 
 ## Interaction rules
 
-Use `ask_question` for every decision point, and put exactly one question in each call — a second question in the same prompt splits attention and usually gets one of them answered carelessly.
+Raise every decision point as an explicit question, and put exactly one question in each turn — a second question in the same prompt splits attention and usually gets one of them answered carelessly.
 
-- Prefer single-select or multi-select over free text; use free text when the space of good answers is genuinely open (the learning goal, an adjustment to the plan).
+- The shape of each question — options where they can be listed, free text only when the space of good answers is genuinely open (the learning goal, an adjustment to the plan) — follows the global confirmation rule, not habit.
 - Do not use yes/no questions as comprehension checks (they leak the answer and measure nothing). Ask for a prediction, a classification, or an explanation, and offer concrete options on the same dimension.
 - Keep options free of filler: no "all of the above", no "other", no "none of these". If a list needs a catch-all, the list is wrong.
 - Skip leading or unanswerable questions; the point is to observe the learner, not to flatter them.
