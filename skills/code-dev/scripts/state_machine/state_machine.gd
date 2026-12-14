@@ -33,13 +33,13 @@ func transition_to(state_name: StringName) -> void:
 	
 	if current_state != null:
 		current_state.exit()
-	var previous_state_name := current_state_name
+	var previous_state := current_state_name
 	
 	current_state_name = state_name
 	current_state = new_state
 	
-	current_state.enter(previous_state_name)
-	state_changed.emit(state_name, previous_state_name)
+	current_state.enter(previous_state)
+	state_changed.emit(state_name, previous_state)
 
 ## Delegates one physics tick to the active state. Safe before initialization.
 func physics_update(delta: float) -> void:
