@@ -35,6 +35,7 @@ Only these paths may be written, including their subdirectories:
 - `$PI_CODING_AGENT_DIR` (default `$HOME/.pi/agent`)
 - `$HOME/.cache` (tool caches)
 - `$HOME/.npm` (npm caches)
+- `$HOME/.local/share/uv` (uv caches)
 
 ### Write-only device files
 

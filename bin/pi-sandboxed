@@ -107,6 +107,7 @@ READ_DENY
 
 (allow file-write* (subpath "$HOME_CANON/.cache"))
 (allow file-write* (subpath "$HOME_CANON/.npm"))
+(allow file-write* (subpath "$HOME_CANON/.local/share/uv"))
 
 (allow file-write* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/dtracehelper"))
 
