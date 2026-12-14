@@ -39,6 +39,7 @@ res://                        # project root: authored files live here, persiste
 ## Design Preferences
 
 - Store persistent user data under `user://`, and treat `res://` as read-only in exported builds unless the project's export setup explicitly supports writing there.
+- Implement complex logic — anything with distinct modes, transitions, and per-mode behavior (player control, enemy AI, UI flows) — with a state machine instead of branching on flags inside `_process` / `_physics_process`. Start from this skill's templates in `scripts/state_machine/`: `state_machine.gd` and `state.gd`. Build states on their contract: each state extends `State` and implements `enter(previous)`, `exit()`, and `physics_update(delta)`; the owning node registers states with `add_state(name, state)`, switches with `transition_to(name)`, and calls `physics_update(delta)` each physics tick. Read the two template files before writing a variant of them rather than hand-rolling the pattern.
 
 ## Coding Habits
 
@@ -48,3 +49,4 @@ res://                        # project root: authored files live here, persiste
 
 - Treating this layout as a reason to restructure an existing project.
 - Editing third-party addon source for an unrelated task.
+- Letting a pile of `bool` / `enum` mode flags and nested `if` / `match` branches stand in for a state machine where the logic has explicit states.
