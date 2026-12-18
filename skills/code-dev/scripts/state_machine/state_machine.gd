@@ -24,22 +24,23 @@ func add_state(state_name: StringName, state: State) -> void:
 ## Switches to `state_name`, calling exit on the old state and enter on the new one.
 ## Unknown names are reported with push_error and leave the machine unchanged.
 func transition_to(new_state_name: StringName) -> void:
-	if new_state_name == current_state_name:
+	var previous_state_name := current_state_name
+	var previous_state := current_state
+
+	if new_state_name == previous_state_name:
 		return
-	var new_state = _states.get(new_state_name)
+	var new_state := _states.get(new_state_name)
 	if new_state == null:
 		push_error("StateMachine: unknown state '%s'." % new_state_name)
 		return
 	
-	var previous_state_name := current_state_name
-
-	if current_state != null:
-		current_state.exit()
-
+	if previous_state != null:
+		previous_state.exit()
 	current_state_name = new_state_name
 	current_state = new_state
 	current_state.enter(previous_state_name)
-	state_changed.emit(current_state_name, previous_state_name)
+
+	state_changed.emit(new_state_name, previous_state_name)
 
 ## Delegates one physics tick to the active state. Safe before initialization.
 func physics_update(delta: float) -> void:
