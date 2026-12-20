@@ -24,6 +24,12 @@ func physics_update(delta: float) -> void:
 		return
 	current_state.physics_update(delta)
 
+## Forwards an input event to the active state, if a state is active.
+func handle_input(event: InputEvent) -> void:
+	if current_state == null:
+		return
+	current_state.handle_input(event)
+
 ## Transitions to the child state named `new_state_name`, invoking its lifecycle
 ## methods and emitting [signal state_changed]. Unknown states leave the machine unchanged.
 func transition_to(new_state_name: StringName) -> void:

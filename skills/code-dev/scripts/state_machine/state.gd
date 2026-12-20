@@ -18,6 +18,12 @@ func enter(_previous: StringName) -> void:
 func exit() -> void:
 	pass
 
+## Called for each input event the host forwards while this state is active.
+## Override to handle the inputs this state cares about and ignore the rest;
+## call `get_viewport().set_input_as_handled()` when the event is consumed.
+func handle_input(_event: InputEvent) -> void:
+	pass
+
 ## Called once per physics tick while this state is active.
 func physics_update(_delta: float) -> void:
 	pass

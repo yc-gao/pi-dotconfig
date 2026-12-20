@@ -75,6 +75,19 @@ Player (CharacterBody2D)     # the host: implements the state machine's host-sid
 └── CollisionShape2D
 ```
 
+**Input handling belongs to the states.** Different states care about different inputs — Idle reacts to jump, Attack to a fire press, a dialogue state to confirm/cancel — so each state implements the input it cares about and ignores the rest, instead of the host branching on the active state. The host overrides `_unhandled_input(event)` and hands the event to `state_machine.handle_input(event)`, which forwards it to the active state's `handle_input(event)`; states override `handle_input()` and never listen for input themselves. The host never switches on `current_state_name`. Continuous input (movement axes) is polled inside the state's `physics_update()`; discrete events (press/release, UI actions) are handled in `handle_input()`. A state that consumes an event calls `get_viewport().set_input_as_handled()` so it does not leak to other handlers or the UI beneath.
+
+### Camera
+
+**When to use it.** Any scene with a viewpoint — gameplay, cutscenes, menus, attract/demo loops. The camera is a child node of the scene it serves (a child of the followed object or of the scene root), never an autoload or a globally shared node, so it is instantiated, moves and freed with that scene. Keep exactly one camera current at a time via `make_current()`; several enabled cameras in one viewport are a defect.
+
+**Modes.** Separate follow and demo behavior, and pick between them with states rather than `bool` / `enum` flags polled in `_process`:
+
+- **Follow mode** — tracks a target (player, vehicle, cursor) with smoothing/damping, optional drag margins, and `limit_*` bounds. Sample the target and update the camera in `_physics_process` when the target moves there, otherwise the camera lags or jitters against `CharacterBody2D` motion.
+- **Demo / cinematic mode** — a scripted path or fixed framing: waypoints, `Path2D` + `PathFollow2D`, zoom/pan keyframes driven by `AnimationPlayer` or a `Tween`, with no live target. Enter it on demo or attract states and hand control back on exit.
+- A camera state machine (same pattern as [State Machine](#state-machine), hosted on the camera node) or the host's own states tell the camera which mode to be in — the camera does not inspect gameplay flags to guess.
+- Gameplay code never chases the viewport's camera node (e.g. calling `get_viewport().get_camera_2d()` from unrelated scripts); the scene that owns the camera talks to it directly.
+
 ## Anti-patterns
 
 - **Must:** Do not commit `.godot/` — it is generated local editor state, not authored content.
@@ -83,3 +96,5 @@ Player (CharacterBody2D)     # the host: implements the state machine's host-sid
 - Hard-coding key or button bindings in gameplay code, or treating `project.godot`'s `[input]` section as the only place controls are defined — the player cannot rebind.
 - Editing third-party addon source for an unrelated task.
 - Branching on `bool` / `enum` flags inside `_process` / `_physics_process` where the logic has explicit states — see [State Machine](#state-machine).
+- Handling input in the host by matching on the current state name instead of letting each state implement the input it cares about — see [State Machine](#state-machine).
+- Making the camera an autoload/global singleton, or switching follow and demo behavior with a flag polled in `_process` instead of camera states — see [Camera](#camera).
