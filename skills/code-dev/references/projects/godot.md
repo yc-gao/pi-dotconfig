@@ -10,7 +10,7 @@ res://                        # project root: authored files live here, persiste
 ├── export_presets.cfg        # export targets and their per-platform settings
 ├── icon.svg                  # default project icon referenced by application/config/icon
 ├── .gitignore                # version-control exclusions
-├── components/                # reusable scene + script pairs instantiated across many scenes
+├── components/               # reusable scene + script pairs instantiated across many scenes
 ├── scenes/                   # scene files; each .tscn owns a node tree that scripts attach to
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/               # level and world scenes, with their level-specific sub-scenes
