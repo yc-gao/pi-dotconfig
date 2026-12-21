@@ -3,10 +3,6 @@ name: python-tooling
 description: Run Python scripts and Python-published command-line tools without installing anything globally. Use this skill whenever a task involves Python, pip, pipx, uv, uvx, running or writing a .py file, creating a scratch script, or running a command-line tool published by a Python package (ruff, black, pytest, yt-dlp, markitdown, httpie, ...), and whenever Python tooling is missing or fails to resolve — even if the user never mentions uv.
 ---
 
-# Python Tooling
-
-Never install Python packages globally: no `pip install`, `pipx install`, `brew install`, user-site or system installs. Every Python tool runs through `uv`, in one of the two forms below, so nothing is left behind in a global environment.
-
 ## Throwaway scripts
 
 When a task needs a script, write it as a single self-contained file under `$TMPDIR` or the project directory and run it directly.
