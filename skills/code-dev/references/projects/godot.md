@@ -66,12 +66,10 @@ Read both template files before writing a variant of them rather than hand-rolli
 
 ```text
 Player (CharacterBody2D)     # the host: implements the state machine's host-side methods
-├── StateMachine             # child node with state_machine.gd; transition_to() looks states up by name
-│   ├── Idle                 # one child per state, named as passed to transition_to()
-│   ├── Run
-│   └── Jump
-├── Sprite2D
-└── CollisionShape2D
+└── StateMachine             # child node with state_machine.gd; transition_to() looks states up by name
+    ├── Idle                 # one child per state, named as passed to transition_to()
+    ├── Run
+    └── Jump
 ```
 
 **Input handling belongs to the states.** Different states care about different inputs — Idle reacts to jump, Attack to a fire press, a dialogue state to confirm/cancel — so each state implements the input it cares about and ignores the rest. The host overrides `_unhandled_input(event)` and hands the event to `state_machine.handle_input(event)`, which forwards it to the active state's `handle_input(event)`; states override `handle_input()` and never register input handlers of their own. Continuous input (movement axes) is polled inside the state's `physics_update()`; discrete events (press/release, UI actions) are handled in `handle_input()`. A state that consumes an event calls `get_viewport().set_input_as_handled()` so it does not leak to other handlers or the UI beneath.
