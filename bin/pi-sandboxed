@@ -46,8 +46,8 @@ Sandbox policy (generated profile):
   reads      allowed everywhere, except ~/.ssh, ~/.aws, ~/.gnupg,
              ~/Library/Keychains and ~/.config/gh (denied recursively).
   writes     denied by default; allowed only under the current workspace,
-             TMPDIR, PI_CODING_AGENT_DIR, ~/.cache, ~/.npm, plus the
-             necessary /dev entries (null, zero, dtracehelper, ptmx, ttys*).
+             TMPDIR, PI_CODING_AGENT_DIR, ~/.cache, ~/.npm, ~/.local/share/uv,
+             plus the necessary /dev entries (null, zero, dtracehelper, ptmx, ttys*).
   network    not restricted.
 
 Environment:
@@ -66,14 +66,13 @@ USAGE
 
 generate_profile() {
     [[ -n "${opt_profile}" ]] && return
+    opt_profile="$(mktemp "${TMPDIR:-/tmp}/pi-sandbox.XXXXXX")"
+    trap 'rm -f "$opt_profile"' EXIT
 
     local WORKSPACE="$(canon "$(pwd -P)")"
     local TMPDIR_CANON="$(canon "${TMPDIR:-/tmp}")"
     local PI_CODING_AGENT_DIR="$(canon "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}")"
     local HOME_CANON="$(canon "$HOME")"
-
-    opt_profile="$(mktemp "${TMPDIR:-/tmp}/pi-sandbox.XXXXXX")"
-    trap 'rm -f "$opt_profile"' EXIT
 
     {
         cat << 'HEADER'
