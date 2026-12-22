@@ -34,21 +34,6 @@ res://                        # project root: authored files live here, persiste
 
 Defaults, not rules: reach for them when nothing in the requirement or an existing project convention forces another choice — an established convention wins where one exists, and breaking a default is a suggestion in review, not a blocker.
 
-### Persistent Data
-
-Store persistent user data under `user://`, and treat `res://` as read-only in exported builds unless the project's export setup explicitly supports writing there.
-
-### Input Mapping
-
-**When to use it.** Any project with player-facing controls — remappable keys are a player expectation, and a control scheme authored only in `project.godot`'s `[input]` section is frozen at export time. Route action registration and rebinding — the `InputMap` side — through an autoload singleton instead of touching `InputMap` from gameplay code.
-
-**How it works.** The autoload (e.g. `InputManager`) owns the action names and the default bindings, and coordinates registering, loading and persisting them:
-
-- Register actions in the autoload at startup with `InputMap.add_action()` / `InputMap.action_add_event()`; `[input]` in `project.godot` is only an editor-time placeholder and is not the source of truth for what the player gets. Keep action names as constants in the autoload instead of repeating string literals across scenes.
-- Load player overrides from a `ConfigFile` under `user://` during the autoload's `_ready()`, and write back when a binding changes.
-- Replace a binding with `InputMap.action_erase_events()` followed by `action_add_event()`, so repeated rebinding never accumulates duplicate events.
-- Gameplay code reads actions through `Input.is_action_pressed()` and friends with the agreed action names — never by hard-coding a key or scancode.
-
 ### Node Structure
 
 **When to use it.** Any gameplay scene with an entity that must be seen, collide, and be driven — player, enemy, NPC, projectile, pickup, interactive prop. Group the entity root's children by role so each concern can be transformed, enabled or replaced on its own; a flat list of nodes under the root does not scale past the first feature.
@@ -137,6 +122,21 @@ Player (CharacterBody2D)     # the host: implements the state machine's host-sid
 - **Demo / cinematic mode** — a scripted path or fixed framing: waypoints, `Path2D` + `PathFollow2D`, zoom/pan keyframes driven by `AnimationPlayer` or a `Tween`, with no live target. Enter it on demo or attract states and hand control back on exit.
 
 A camera state machine (same pattern as [State Machine](#state-machine), hosted on the camera node) or the host's own states tell the camera which mode to be in — the camera does not inspect gameplay flags to guess. Gameplay code never chases the viewport's camera node (e.g. calling `get_viewport().get_camera_2d()` from unrelated scripts); the scene that owns the camera talks to it directly.
+
+### Input Mapping
+
+**When to use it.** Any project with player-facing controls — remappable keys are a player expectation, and a control scheme authored only in `project.godot`'s `[input]` section is frozen at export time. Route action registration and rebinding — the `InputMap` side — through an autoload singleton instead of touching `InputMap` from gameplay code.
+
+**How it works.** The autoload (e.g. `InputManager`) owns the action names and the default bindings, and coordinates registering, loading and persisting them:
+
+- Register actions in the autoload at startup with `InputMap.add_action()` / `InputMap.action_add_event()`; `[input]` in `project.godot` is only an editor-time placeholder and is not the source of truth for what the player gets. Keep action names as constants in the autoload instead of repeating string literals across scenes.
+- Load player overrides from a `ConfigFile` under `user://` during the autoload's `_ready()`, and write back when a binding changes.
+- Replace a binding with `InputMap.action_erase_events()` followed by `action_add_event()`, so repeated rebinding never accumulates duplicate events.
+- Gameplay code reads actions through `Input.is_action_pressed()` and friends with the agreed action names — never by hard-coding a key or scancode.
+
+### Persistent Data
+
+Store persistent user data under `user://`, and treat `res://` as read-only in exported builds unless the project's export setup explicitly supports writing there.
 
 ## Anti-patterns
 
