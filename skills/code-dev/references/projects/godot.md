@@ -10,7 +10,7 @@ res://                        # project root: authored files live here, persiste
 ├── export_presets.cfg        # export targets and their per-platform settings
 ├── icon.svg                  # default project icon referenced by application/config/icon
 ├── .gitignore                # version-control exclusions
-├── components/               # reusable scene + script pairs instantiated across many scenes
+├── components/               # reusable scene + script pairs instantiated across many scenes; the script sits beside its .tscn
 ├── scenes/                   # scene files; each .tscn owns a node tree that scripts attach to
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/               # level and world scenes, with their level-specific sub-scenes
@@ -18,17 +18,20 @@ res://                        # project root: authored files live here, persiste
 ├── scripts/                  # scripts that are not bound to a component scene
 │   ├── autoloads/            # singletons, each registered under [autoload] in project.godot
 │   ├── levels/               # scripts for scenes under scenes/levels/
+│   ├── resources/            # custom Resource class scripts (.gd); resources/ holds the .tres data
 │   └── ui/                   # scripts for scenes under scenes/ui/
 ├── assets/                   # imported source media, reached through scenes and resources, not code
 │   ├── sprites/              # 2D textures, spritesheets, atlases, and animation frames
 │   ├── audio/                # music and sound effects for AudioStreamPlayer nodes
 │   ├── fonts/                # font files and their .import settings
 │   └── shaders/              # .gdshader sources and shader include files
-├── resources/                # custom Resource classes and .tres / .res data assets
+├── resources/                # .tres / .res data assets instantiated from the Resource classes under scripts/resources/
 └── addons/                   # third-party plugins, each with its own plugin.cfg
 ```
 
 `.godot/` is generated editor state, which is why it is absent from the tree.
+
+Scene and script files are `snake_case` (`main.tscn`, `state_machine.gd`); node names inside scenes are PascalCase (see [Node Structure](#node-structure)), and `class_name` is PascalCase with one class per file.
 
 ## Design Preferences
 
@@ -187,7 +190,7 @@ A camera state machine (same pattern as [State Machine](#state-machine), hosted 
 
 **How it works.** The autoload (e.g. `InputManager`) owns the action names and the default bindings, and coordinates registering, loading and persisting them:
 
-- Register actions in the autoload at startup with `InputMap.add_action()` / `InputMap.action_add_event()`; `[input]` in `project.godot` is only an editor-time placeholder and is not the source of truth for what the player gets. Keep action names as constants in the autoload instead of repeating string literals across scenes.
+- Register actions in the autoload at startup with `InputMap.add_action()` / `InputMap.action_add_event()`; `[input]` in `project.godot` is the shipped default bindings — loaded at runtime but frozen at export — while the autoload owns registration and the player's persisted overrides win. Keep action names as constants in the autoload instead of repeating string literals across scenes.
 - Load player overrides from a `ConfigFile` under `user://` during the autoload's `_ready()`, and write back when a binding changes.
 - Replace a binding with `InputMap.action_erase_events()` followed by `action_add_event()`, so repeated rebinding never accumulates duplicate events.
 - Gameplay code reads actions through `Input.is_action_pressed()` and friends with the agreed action names — never by hard-coding a key or scancode.
@@ -201,6 +204,7 @@ Store persistent user data under `user://`, and treat `res://` as read-only in e
 - **Must:** Do not commit `.godot/` — it is generated local editor state, not authored content.
 - **Must:** Do not commit credentials or signing secrets; inspect `export_presets.cfg` and any other export configuration before committing.
 - A bare `Node2D`/`Node3D` root with the body and sprite as siblings, a sprite or shape carrying gameplay logic that belongs on the host or its states, or one shape serving as both body collision and combat box — see [Node Structure](#node-structure).
+- Hard-coding collision layers and masks as raw bitmask integers instead of naming the layers in Project Settings and setting them through the named helpers — see [Node Structure](#node-structure).
 - Branching on `bool` / `enum` flags inside `_process` / `_physics_process` where the logic has explicit states, matching on the current state name to route input, reaching into `Visual`, `AnimationPlayer` or `Hitbox` / `Hurtbox` by path instead of calling a host method, wrapping or relaying `transition_to()`, or assigning `current_state_name` outside the machine — see [State Machine](#state-machine).
 - Choosing animations by flag branching in `_process`, restarting the same animation every tick, animating the body's position, velocity or collision shapes, or driving gameplay state from animation tracks — see [Animation](#animation).
 - Making the camera an autoload/global singleton, or switching follow and demo behavior with a flag polled in `_process` instead of camera states — see [Camera](#camera).
