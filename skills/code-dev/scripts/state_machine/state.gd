@@ -24,6 +24,11 @@ func exit() -> void:
 func handle_input(_event: InputEvent) -> void:
 	pass
 
+## Called when the host forwards the end of a one-shot animation, with the
+## animation's name. Override to react to the animations this state plays.
+func animation_finished(_animation_name: StringName) -> void:
+	pass
+
 ## Called once per physics tick while this state is active.
 func physics_update(_delta: float) -> void:
 	pass

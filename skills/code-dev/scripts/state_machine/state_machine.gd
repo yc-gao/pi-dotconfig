@@ -30,6 +30,12 @@ func handle_input(event: InputEvent) -> void:
 		return
 	current_state.handle_input(event)
 
+## Forwards the end of a one-shot animation to the active state, if a state is active.
+func handle_animation_finished(animation_name: StringName) -> void:
+	if current_state == null:
+		return
+	current_state.animation_finished(animation_name)
+
 ## Transitions to the child state named `new_state_name`, invoking its lifecycle
 ## methods and emitting [signal state_changed]. Unknown states leave the machine unchanged.
 func transition_to(new_state_name: StringName) -> void:

@@ -1,6 +1,6 @@
 # Godot Project Reference
 
-Applies when `project.godot` sits at the project root. **Must** marks a hard constraint; all other guidance is a default preference. The layout below is a starting point for new work — where an existing project already has conventions, they win.
+Applies when `project.godot` sits at the project root. **Must** marks a hard constraint; all other guidance is a default preference. The layout below is a starting point for new work.
 
 ## Recommended Directory Structure
 
@@ -42,20 +42,21 @@ Defaults, not rules: reach for them when nothing in the requirement or an existi
 
 ```text
 World (Node2D)                   # scene root: owns the view; the entity is one child among the scene's content
-├── Player (CharacterBody2D)     # the host: owns velocity, movement and the host-side methods
-│   ├── CollisionShape2D         # the body shape; a direct child so the body registers it
-│   ├── Visual                   # Node2D grouping everything drawable
-│   │   ├── AnimatedSprite2D     # or Sprite2D; facing flips live here, not on the root
+├── Player (CharacterBody2D)     # the host: owns movement and the methods its states call
+│   ├── CollisionShape2D         # the body shape
+│   ├── Visual                   # Node2D grouping the drawable, its animations and effects
+│   │   ├── Sprite2D             # the drawable
+│   │   ├── AnimationPlayer      # optional: root_node stays ".." (Visual); see Animation
 │   │   └── Effects              # optional: particles, trails, hit-flash overlays
-│   ├── Hitbox (Area2D)          # optional: what this entity deals, with its own shape child
+│   ├── Hitbox (Area2D)          # optional: what this entity deals
 │   │   └── CollisionShape2D
-│   ├── Hurtbox (Area2D)         # optional: what this entity takes, with its own shape child
+│   ├── Hurtbox (Area2D)         # optional: what this entity takes
 │   │   └── CollisionShape2D
 │   └── StateMachine             # child node with state_machine.gd; states are its children
 │       ├── Idle
 │       ├── Run
 │       └── Jump
-└── Camera2D                     # direct child of the scene root, never of the followed target
+└── Camera2D                     # sibling of the entity; see Camera
 ```
 
 **3D reference** — the same roles, every node swapped for its 3D counterpart:
@@ -66,6 +67,7 @@ World (Node3D)                   # scene root: owns the view
 │   ├── CollisionShape3D
 │   ├── Visual
 │   │   ├── Node3D               # model root: MeshInstance3D, Skeleton3D, imported scene
+│   │   ├── AnimationPlayer      # optional: root_node stays ".." (Visual); see Animation
 │   │   └── Effects
 │   ├── Hitbox (Area3D)
 │   │   └── CollisionShape3D
@@ -75,16 +77,16 @@ World (Node3D)                   # scene root: owns the view
 │       ├── Idle
 │       ├── Run
 │       └── Jump
-└── Camera3D                     # direct child of the scene root, never of the followed target
+└── Camera3D                     # sibling of the entity; see Camera
 ```
 
 **Rules.**
 
 - The entity root *is* the physics body its movement model needs — `CharacterBody2D`/`CharacterBody3D` for scripted movement, `RigidBody*` for simulation-driven, `StaticBody*` for level geometry, `Area*` for triggers that only detect overlap. Never a bare `Node2D`/`Node3D` with a body child, because velocity and `move_and_slide()` belong to the body.
-- Visual and the body's collision shape are separate siblings: animating, flipping or tinting `Visual` must never move a shape, and disabling a shape must never hide the sprite. Runtime code reaches the pieces by path through exported or `@onready` node references (`@onready var visual: Node2D = $Visual`), not by assuming a particular child order; gameplay logic lives on the host or its states, never on the sprite or shape node.
+- Visual and the body's collision shape are separate siblings: animating, flipping or tinting `Visual` must never move a shape, and disabling a shape must never hide the sprite. Runtime code reaches the pieces through exported or `@onready` node references (`@onready var visual: Node2D = $Visual`), never by assuming a child order; gameplay logic lives on the host or its states, never on the sprite or shape node.
 - Keep the body shape and the combat boxes apart: the entity root's `CollisionShape2D`/`CollisionShape3D` answers "where can this thing walk", `Hitbox`/`Hurtbox` areas answer "what can hit or be hit by what" through collision layers and masks. A single shape reused for both couples damage tuning to movement tuning. A shape only registers with its direct parent body or area, so it never sits under a plain grouping node — toggle body collision on the shape's `disabled` flag, and an area's on `monitoring` / `monitorable`.
 - The camera is a sibling of the entity under the scene root, never a child of the entity — see [Camera](#camera).
-- Names are PascalCase, unique among siblings, and singular; the `StateMachine` stays a direct child of the host and each state a direct child of the machine, exactly as described under [State Machine](#state-machine).
+- Names are PascalCase, unique among siblings, and singular; the `StateMachine` and its state children keep the placement shown above — see [State Machine](#state-machine).
 - Never mix node dimensions inside one tree: 2D scenes use `Node2D`/`*2D` nodes, 3D scenes use `Node3D`/`*3D` nodes, and the two only meet across a `SubViewport` or `CanvasLayer` boundary.
 
 ### State Machine
@@ -100,20 +102,12 @@ World (Node3D)                   # scene root: owns the view
 
 Read both before writing a variant rather than hand-rolling the pattern.
 
-**Reference node structure** — the machine sits under the host it drives; each state sits under the machine, named as the state name passed to `transition_to()`:
-
-```text
-Player (CharacterBody2D)     # the host: owns movement and the interfaces its states call
-└── StateMachine             # child node with state_machine.gd; transition_to() looks states up by name
-    ├── Idle                 # one child per state, named as passed to transition_to()
-    ├── Run
-    └── Jump
-```
+**Placement** — the `StateMachine` is a direct child of the host and each state a direct child of the machine, named exactly as the state name passed to `transition_to()` (see the [Node Structure](#node-structure) trees).
 
 **Rules.**
 
 - **A state switches mode by calling the machine.** `state_machine.transition_to(&"Run")` runs the old state's `exit()`, the new state's `enter(previous)` and emits `state_changed`; a transition to the current state is a no-op. No host wrapper, no signal relay, and nothing outside `transition_to()` assigns `current_state_name` / `current_state`.
-- **Animation and interaction are host methods.** Playing an animation, flipping the visual, spawning an effect, enabling a hitbox, dealing damage — `host.play_animation(&"run")`, `host.face(direction)`, `host.apply_hit(target)` — is implemented on the host, which holds the `@onready` node references. States call `host.<method>(...)` and never reach into `Visual/AnimatedSprite2D`, `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()`.
+- **Animation and interaction are host methods.** Playing an animation, flipping the visual, spawning an effect, enabling a hitbox, dealing damage — `host.play_animation(&"run")`, `host.face(direction)`, `host.apply_hit(target)` — is implemented on the host, which holds the `@onready` node references. States call `host.<method>(...)` and never reach into `Visual/Sprite2D` (or `AnimatedSprite2D`), `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()` — see [Animation](#animation).
 - **Each state handles the input it cares about.** The host forwards `_unhandled_input(event)` to `state_machine.handle_input(event)`, which passes it to the active state's `handle_input(event)`; states never register input handlers of their own. Discrete events (press/release, UI actions) go through `handle_input()` and are consumed with `get_viewport().set_input_as_handled()`; continuous axes are polled in `physics_update()`.
 - **The host ticks the machine.** `_physics_process(delta)` calls `state_machine.physics_update(delta)`, which forwards the tick to the active state; the machine has no `_physics_process` of its own.
 
@@ -136,11 +130,51 @@ func physics_update(_delta: float) -> void:
 		state_machine.transition_to(&"Run")
 ```
 
+### Animation
+
+**When to use it.** Anything whose appearance changes over time — frames, `modulate`, offsets, squash, effects. `AnimationPlayer` is the single driver: one animation per named action, authored in the scene or an `AnimationLibrary`, started through a host method. A one-off procedural value (a single fade, a shake computed in code) may stay in code; anything reused or timed across several properties belongs in an animation. Add an `AnimationTree` only where poses must blend.
+
+**Rules.**
+
+- **The `AnimationPlayer` sits under `Visual` and animates only `Visual` and its children.** Its `root_node` stays at the default `..`, so tracks address the nodes inside `Visual` and `Visual` itself — frames/texture, offset, `modulate`, shader parameters — never the body's position, velocity or `CollisionShape`, and never gameplay: an animation ends, it does not decide what the entity does next. No method-call tracks, and only project-authored animations. Facing flips belong to `host.face()`, not to a track.
+- **One animation per action, named `snake_case` after the state that plays it** — `idle`, `run`, `jump`, `attack`. Keep the name as a `StringName` constant on the host when several states or scripts share it. Loop mode is authored per animation: `Animation.LOOP_LINEAR` for idle and run, `Animation.LOOP_NONE` for jump and attack.
+- **Playback is a host method.** The host holds `@onready var animation_player: AnimationPlayer = $Visual/AnimationPlayer` and exposes `host.play_animation(&"idle")` to its states (see [State Machine](#state-machine)). `play_animation()` starts a different animation from the beginning and restarts a finished one-shot, but leaves an animation that is already playing alone, so entering a state does not restart a loop.
+- **Completion is forwarded, not polled.** The host connects `animation_player.animation_finished` once and calls `state_machine.handle_animation_finished(animation_name)`, which passes it to the active state's `animation_finished(animation_name)`. The state decides what the end means — typically `state_machine.transition_to(&"Idle")`. Looping animations never emit the signal.
+- **A sprite sheet may use `AnimatedSprite2D` under `Visual`.** Keep its `playing` off (no `autoplay`) and drive its `frame` with a value track, so the `AnimationPlayer` owns the timing; nothing calls `AnimatedSprite2D.play()`. Otherwise use `Sprite2D` with a `texture` track.
+
+```gdscript
+# on the host (Player)
+@onready var animation_player: AnimationPlayer = $Visual/AnimationPlayer
+@onready var state_machine: StateMachine = $StateMachine
+
+func _ready() -> void:
+	animation_player.animation_finished.connect(_on_animation_finished)
+
+func play_animation(animation_name: StringName) -> void:
+	if animation_player.current_animation != animation_name or not animation_player.is_playing():
+		animation_player.play(animation_name)
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	state_machine.handle_animation_finished(animation_name)
+```
+
+```gdscript
+extends State
+## Attack: plays a one-shot and returns to Idle when it ends.
+
+func enter(_previous: StringName) -> void:
+	host.play_animation(&"attack")
+
+func animation_finished(animation_name: StringName) -> void:
+	if animation_name == &"attack":
+		state_machine.transition_to(&"Idle")
+```
+
 ### Camera
 
 **When to use it.** Any scene with a viewpoint — gameplay, cutscenes, menus, attract/demo loops. The camera is **always** a direct child of the scene root — never a child of the followed object, an autoload or a globally shared node — so it inherits nothing from the target's transform and lives and dies with its scene. To follow a target it reads the target's global position through an exported reference rather than parenting itself to it. Exactly one camera is current in a viewport at a time, switched with `make_current()`; several enabled cameras in one viewport are a defect.
 
-**Modes.** Separate follow and demo behavior, and pick between them with states rather than `bool` / `enum` flags polled in `_process`:
+**Modes.** Separate follow and demo behavior, and pick between them with states:
 
 - **Follow mode** — tracks a target (player, vehicle, cursor) with smoothing/damping, optional drag margins, and `limit_*` bounds. Sample the target and update the camera in `_physics_process` when the target moves there, otherwise the camera lags or jitters against `CharacterBody2D` motion.
 - **Demo / cinematic mode** — a scripted path or fixed framing: waypoints, `Path2D` + `PathFollow2D`, zoom/pan keyframes driven by `AnimationPlayer` or a `Tween`, with no live target. Enter it on demo or attract states and hand control back on exit.
@@ -168,6 +202,7 @@ Store persistent user data under `user://`, and treat `res://` as read-only in e
 - **Must:** Do not commit credentials or signing secrets; inspect `export_presets.cfg` and any other export configuration before committing.
 - A bare `Node2D`/`Node3D` root with the body and sprite as siblings, a sprite or shape carrying gameplay logic that belongs on the host or its states, or one shape serving as both body collision and combat box — see [Node Structure](#node-structure).
 - Branching on `bool` / `enum` flags inside `_process` / `_physics_process` where the logic has explicit states, matching on the current state name to route input, reaching into `Visual`, `AnimationPlayer` or `Hitbox` / `Hurtbox` by path instead of calling a host method, wrapping or relaying `transition_to()`, or assigning `current_state_name` outside the machine — see [State Machine](#state-machine).
+- Choosing animations by flag branching in `_process`, restarting the same animation every tick, animating the body's position, velocity or collision shapes, or driving gameplay state from animation tracks — see [Animation](#animation).
 - Making the camera an autoload/global singleton, or switching follow and demo behavior with a flag polled in `_process` instead of camera states — see [Camera](#camera).
 - Hard-coding key or button bindings in gameplay code, or treating `project.godot`'s `[input]` section as the only place controls are defined — the player cannot rebind — see [Input Mapping](#input-mapping).
 - Writing a blanket ignore pattern such as `*.pck` for every bundled binary instead of checking whether the project versions those files on purpose and ignoring only its local export output.
