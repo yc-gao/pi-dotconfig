@@ -22,6 +22,19 @@ readonly -a AGENT_LINKS=(
 	'agents'
 )
 
+readonly DEFAULT_SETTINGS='
+{
+	"defaultTools": ["+codemode"],
+	"packages": [
+		"npm:pi-web-access",
+		"npm:pi-btw",
+		{
+			"source": "npm:pi-subagents",
+			"prompts": []
+		}
+  	]
+}'
+
 die() {
 	printf 'install.sh: %s\n' "$*" >&2
 	exit 1
@@ -58,9 +71,17 @@ link_bin_files() {
 	shopt -u nullglob
 }
 
+setup_settings() {
+	echo "$DEFAULT_SETTINGS" \
+		| jq --slurpfile old "$AGENT_DIR/settings.json" '$old[0] * .' \
+		| sponge "$AGENT_DIR/settings.json"
+}
+
 main() {
 	install_packages
 	link_agent_files
+	setup_settings
+
 	link_bin_files
 }
 
