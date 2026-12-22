@@ -89,7 +89,7 @@ World (Node3D)                   # scene root: owns the view
 
 ### State Machine
 
-**When to use it.** Any logic with distinct modes, transitions, and per-mode behavior — player control (idle / run / jump / attack), enemy AI (patrol / chase / attack), UI flows (menu / settings / loading), tool or weapon modes, turn or dialogue sequencing. Reach for it instead of branching on `bool` / `enum` flags inside `_process` / `_physics_process`: each mode's behavior lives in its own state, and the transitions are explicit instead of scattered across nested `if` / `match`. Logic with one mode and no transitions does not need one.
+**When to use it.** Logic with distinct modes, transitions, and per-mode behavior — player control (idle / run / jump / attack), enemy AI (patrol / chase / attack), UI flows (menu / settings / loading), tool or weapon modes, turn or dialogue sequencing. Use it instead of branching on `bool` / `enum` flags inside `_process` / `_physics_process`: each mode's behavior lives in its own state, and every transition is explicit rather than scattered across nested `if` / `match`. One mode with no transitions needs none.
 
 **Code references** — templates ship with this skill, relative to the skill directory:
 
@@ -98,19 +98,43 @@ World (Node3D)                   # scene root: owns the view
 | `scripts/state_machine/state.gd` | base class for a single state |
 | `scripts/state_machine/state_machine.gd` | registry and driver for the states |
 
-Read both template files before writing a variant of them rather than hand-rolling the pattern.
+Read both before writing a variant rather than hand-rolling the pattern.
 
-**Reference node structure** — the machine is a child of the object it drives, and each state is a child of the machine named by its state name:
+**Reference node structure** — the machine sits under the host it drives; each state sits under the machine, named as the state name passed to `transition_to()`:
 
 ```text
-Player (CharacterBody2D)     # the host: implements the state machine's host-side methods
+Player (CharacterBody2D)     # the host: owns movement and the interfaces its states call
 └── StateMachine             # child node with state_machine.gd; transition_to() looks states up by name
     ├── Idle                 # one child per state, named as passed to transition_to()
     ├── Run
     └── Jump
 ```
 
-**Input handling belongs to the states.** Different states care about different inputs — Idle reacts to jump, Attack to a fire press, a dialogue state to confirm/cancel — so each state implements the input it cares about and ignores the rest. The host overrides `_unhandled_input(event)` and hands the event to `state_machine.handle_input(event)`, which forwards it to the active state's `handle_input(event)`; states override `handle_input()` and never register input handlers of their own. Continuous input (movement axes) is polled inside the state's `physics_update()`; discrete events (press/release, UI actions) are handled in `handle_input()`. A state that consumes an event calls `get_viewport().set_input_as_handled()` so it does not leak to other handlers or the UI beneath.
+**Rules.**
+
+- **A state switches mode by calling the machine.** `state_machine.transition_to(&"Run")` runs the old state's `exit()`, the new state's `enter(previous)` and emits `state_changed`; a transition to the current state is a no-op. No host wrapper, no signal relay, and nothing outside `transition_to()` assigns `current_state_name` / `current_state`.
+- **Animation and interaction are host methods.** Playing an animation, flipping the visual, spawning an effect, enabling a hitbox, dealing damage — `host.play_animation(&"run")`, `host.face(direction)`, `host.apply_hit(target)` — is implemented on the host, which holds the `@onready` node references. States call `host.<method>(...)` and never reach into `Visual/AnimatedSprite2D`, `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()`.
+- **Each state handles the input it cares about.** The host forwards `_unhandled_input(event)` to `state_machine.handle_input(event)`, which passes it to the active state's `handle_input(event)`; states never register input handlers of their own. Discrete events (press/release, UI actions) go through `handle_input()` and are consumed with `get_viewport().set_input_as_handled()`; continuous axes are polled in `physics_update()`.
+- **The host ticks the machine.** `_physics_process(delta)` calls `state_machine.physics_update(delta)`, which forwards the tick to the active state; the machine has no `_physics_process` of its own.
+
+```gdscript
+extends State
+## Idle: stands still until a movement axis or the jump action arrives.
+
+func enter(_previous: StringName) -> void:
+	host.play_animation(&"idle")
+
+func handle_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"jump"):
+		get_viewport().set_input_as_handled()
+		state_machine.transition_to(&"Jump")
+
+func physics_update(_delta: float) -> void:
+	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if direction != Vector2.ZERO:
+		host.face(direction)
+		state_machine.transition_to(&"Run")
+```
 
 ### Camera
 
@@ -142,9 +166,9 @@ Store persistent user data under `user://`, and treat `res://` as read-only in e
 
 - **Must:** Do not commit `.godot/` — it is generated local editor state, not authored content.
 - **Must:** Do not commit credentials or signing secrets; inspect `export_presets.cfg` and any other export configuration before committing.
-- Writing a blanket ignore pattern such as `*.pck` for every bundled binary instead of checking whether the project versions those files on purpose and ignoring only its local export output.
-- Hard-coding key or button bindings in gameplay code, or treating `project.godot`'s `[input]` section as the only place controls are defined — the player cannot rebind.
-- Editing third-party addon source for an unrelated task.
-- Keep state logic in the states, not the host: no branching on `bool` / `enum` flags inside `_process` / `_physics_process` where the logic has explicit states, and no matching on the current state name to route input instead of letting each state implement the input it cares about — see [State Machine](#state-machine).
-- Making the camera an autoload/global singleton, or switching follow and demo behavior with a flag polled in `_process` instead of camera states — see [Camera](#camera).
 - A bare `Node2D`/`Node3D` root with the body and sprite as siblings, a sprite or shape carrying gameplay logic that belongs on the host or its states, or one shape serving as both body collision and combat box — see [Node Structure](#node-structure).
+- Branching on `bool` / `enum` flags inside `_process` / `_physics_process` where the logic has explicit states, matching on the current state name to route input, reaching into `Visual`, `AnimationPlayer` or `Hitbox` / `Hurtbox` by path instead of calling a host method, wrapping or relaying `transition_to()`, or assigning `current_state_name` outside the machine — see [State Machine](#state-machine).
+- Making the camera an autoload/global singleton, or switching follow and demo behavior with a flag polled in `_process` instead of camera states — see [Camera](#camera).
+- Hard-coding key or button bindings in gameplay code, or treating `project.godot`'s `[input]` section as the only place controls are defined — the player cannot rebind — see [Input Mapping](#input-mapping).
+- Writing a blanket ignore pattern such as `*.pck` for every bundled binary instead of checking whether the project versions those files on purpose and ignoring only its local export output.
+- Editing third-party addon source for an unrelated task.
