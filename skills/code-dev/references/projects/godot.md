@@ -118,7 +118,7 @@ Read both before writing a variant rather than hand-rolling the pattern.
 
 **Rules.**
 
-- **A state switches mode by calling the machine.** `state_machine.transition_to(&"Run")` runs the old state's `exit()`, the new state's `enter(previous)` and emits `state_changed`; a transition to the current state is a no-op. No host wrapper, no signal relay, and nothing outside `transition_to()` assigns `current_state_name` / `current_state`.
+- **A state switches mode by calling the machine.** `state_machine.transition_to(&"run")` runs the old state's `exit()`, the new state's `enter(previous)` and emits `state_changed`; a transition to the current state is a no-op. No host wrapper, no signal relay, and nothing outside `transition_to()` assigns `current_state_name` / `current_state`.
 - **Each state handles the input it cares about.** The host forwards `_unhandled_input(event)` to `state_machine.handle_input(event)`, which passes it to the active state's `handle_input(event)`; states never register input handlers of their own. Discrete events (press/release, UI actions) go through `handle_input()` and are consumed with `get_viewport().set_input_as_handled()`; continuous axes are polled in `physics_update()`.
 - **The host ticks the machine.** `_physics_process(delta)` calls `state_machine.physics_update(delta)`, which forwards the tick to the active state; the machine has no `_physics_process` of its own.
 - **States drive the host through behavior-level interfaces.** A state acts by calling the host's behavior methods — `host.fire_attack()`, `host.fire_jump()` — which the host implements; each carries the interaction and other gameplay tasks (enabling a hitbox, dealing damage, spawning effects) and delegates the visual side to `Visual`'s interface. States call `host.<method>(...)` and never reach into `Visual/Sprite2D` (or `AnimatedSprite2D`), `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()` — see [Animation](#animation).
@@ -140,20 +140,21 @@ func physics_update(_delta: float) -> void:
 
 ### Animation
 
-**When to use it.** Anything whose appearance changes over time — frames, `modulate`, offsets, squash, effects. `AnimationPlayer` is the single driver: one animation per named action, authored in the scene or an `AnimationLibrary`, started through a host method. A one-off procedural value (a single fade, a shake computed in code) may stay in code; anything reused or timed across several properties belongs in an animation. Add an `AnimationTree` only where poses must blend.
+**When to use it.** Anything whose appearance changes over time — frames, `modulate`, offsets, squash, effects. `AnimationPlayer` is the single driver: one animation per named action, authored in the scene or an `AnimationLibrary`, started through `Visual`'s interface. A one-off procedural value (a single fade, a shake computed in code) may stay in code; anything reused or timed across several properties belongs in an animation. Add an `AnimationTree` only where poses must blend.
 
 **Rules.**
 
-- **The `AnimationPlayer` sits under `Visual` and animates only `Visual` and its children.** Its `root_node` stays at the default `..`, so tracks address the nodes inside `Visual` and `Visual` itself — frames/texture, offset, `modulate`, shader parameters — never the body's position, velocity or `CollisionShape`, and never gameplay: an animation ends, it does not decide what the entity does next. No method-call tracks, and only project-authored animations. Facing flips belong to `host.face()`, not to a track.
-- **One animation per action, named `snake_case` after the state that plays it** — `idle`, `run`, `jump`, `attack`. Keep the name as a `StringName` constant on the host when several states or scripts share it. Loop mode is authored per animation: `Animation.LOOP_LINEAR` for idle and run, `Animation.LOOP_NONE` for jump and attack.
-- **Playback is a host method.** The host holds `@onready var animation_player: AnimationPlayer = $Visual/AnimationPlayer` and exposes `host.play_animation(&"idle")` to its states (see [State Machine](#state-machine)). `play_animation()` starts a different animation from the beginning and restarts a finished one-shot, but leaves an animation that is already playing alone, so entering a state does not restart a loop.
-- **Completion is forwarded, not polled.** The host connects `animation_player.animation_finished` once and calls `state_machine.handle_animation_finished(animation_name)`, which passes it to the active state's `animation_finished(animation_name)`. The state decides what the end means — typically `state_machine.transition_to(&"Idle")`. Looping animations never emit the signal.
+- **The `AnimationPlayer` sits under `Visual` and animates only `Visual` and its children.** Its `root_node` stays at the default `..`, so tracks address the nodes inside `Visual` and `Visual` itself — frames/texture, offset, `modulate`, shader parameters — never the body's position, velocity or `CollisionShape`, and never gameplay: an animation ends, it does not decide what the entity does next. No method-call tracks, and only project-authored animations.
+- **`Visual` owns playback.** `Visual` holds the `AnimationPlayer` reference and exposes `visual.play_animation(animation_name)` to the host. `play_animation()` starts a different animation from the beginning and restarts a finished one-shot, but leaves an animation that is already playing alone, so entering a state does not restart a loop.
+- **One animation per action, named `snake_case`, with direction in the name.** `idle`, `run_right` / `run_left`, `jump`, `attack`; where an action differs by direction, encode it as a `_left`/`_right` (or `_up`/`_down`) suffix instead of a separate flip. The host computes the directional name from velocity and passes it to `Visual`. Loop mode is authored per animation: `Animation.LOOP_LINEAR` for idle and run, `Animation.LOOP_NONE` for jump and attack.
+- **Completion is forwarded, not polled.** `Visual` connects `animation_player.animation_finished` once and re-emits it; the host connects that signal to `state_machine.handle_animation_finished(animation_name)`, which passes it to the active state's `animation_finished(animation_name)`. The state decides what the end means — typically `state_machine.transition_to(&"Idle")`. Looping animations never emit the signal.
 - **A sprite sheet may use `AnimatedSprite2D` under `Visual`.** Keep its `playing` off (no `autoplay`) and drive its `frame` with a value track, so the `AnimationPlayer` owns the timing; nothing calls `AnimatedSprite2D.play()`. Otherwise use `Sprite2D` with a `texture` track.
 
 ```gdscript
-# on the host (Player)
-@onready var animation_player: AnimationPlayer = $Visual/AnimationPlayer
-@onready var state_machine: StateMachine = $StateMachine
+# on Visual — owns playback and re-emits completion
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+
+signal animation_finished(animation_name: StringName)
 
 func _ready() -> void:
 	animation_player.animation_finished.connect(_on_animation_finished)
@@ -163,7 +164,23 @@ func play_animation(animation_name: StringName) -> void:
 		animation_player.play(animation_name)
 
 func _on_animation_finished(animation_name: StringName) -> void:
-	state_machine.handle_animation_finished(animation_name)
+	animation_finished.emit(animation_name)
+```
+
+```gdscript
+# on the host (Player) — behavior interfaces delegate the visual side to Visual
+@onready var visual: Visual = $Visual
+@onready var state_machine: StateMachine = $StateMachine
+
+func _ready() -> void:
+	visual.animation_finished.connect(state_machine.handle_animation_finished)
+
+func fire_attack() -> void:
+	# interaction: enable the hitbox, deal damage, spawn effects...
+	visual.play_animation(&"attack")
+
+func fire_jump() -> void:
+	visual.play_animation(&"jump")
 ```
 
 ```gdscript
@@ -171,7 +188,7 @@ extends State
 ## Attack: plays a one-shot and returns to Idle when it ends.
 
 func enter(_previous: StringName) -> void:
-	host.play_animation(&"attack")
+	host.fire_attack()
 
 func animation_finished(animation_name: StringName) -> void:
 	if animation_name == &"attack":
