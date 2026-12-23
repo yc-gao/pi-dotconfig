@@ -98,7 +98,7 @@ World (Node3D)                   # scene root: owns the view
 - Keep the body shape and the combat boxes apart: the entity root's `CollisionShape2D`/`CollisionShape3D` answers "where can this thing walk", `Hitbox`/`Hurtbox` areas answer "what can hit or be hit by what" through collision layers and masks. A single shape reused for both couples damage tuning to movement tuning. A shape only registers with its direct parent body or area, so it never sits under a plain grouping node — toggle body collision on the shape's `disabled` flag, and an area's on `monitoring` / `monitorable`.
 - Group hitboxes when the entity has more than one attack: a plain `Hitboxes` (`Node2D`/`Node3D`) holds one `Area2D`/`Area3D` per skill or attack, each named after it (`Melee`, `Dash`, `Projectile`) and each with its own `CollisionShape*` as a direct child. The group node is plain — never give it a shape — and `Hurtbox` stays a direct sibling of the host rather than inside `Hitboxes`, since it answers a different question ("what can this entity be hit by") and there is usually one per entity. Enable the per-skill area through `monitoring` / `monitorable` as its state turns active instead of resizing a single shared hitbox.
 - The camera is a sibling of the entity under the scene root, never a child of the entity — see [Camera](#camera).
-- Names are PascalCase, unique among siblings, and singular; the `StateMachine` and its state children keep the placement shown above — see [State Machine](#state-machine).
+- Names are PascalCase, unique among siblings, and singular; the `StateMachine` and its state nodes keep the placement shown above — see [State Machine](#state-machine).
 - Never mix node dimensions inside one tree: 2D scenes use `Node2D`/`*2D` nodes, 3D scenes use `Node3D`/`*3D` nodes, and the two only meet across a `SubViewport` or `CanvasLayer` boundary.
 
 ### State Machine
@@ -114,13 +114,24 @@ World (Node3D)                   # scene root: owns the view
 
 Read both before writing a variant rather than hand-rolling the pattern.
 
-**Placement** — the `StateMachine` is a direct child of the host and each state a direct child of the machine, named exactly as the state name passed to `transition_to()` (see the [Node Structure](#node-structure) trees).
+**Placement** — the `StateMachine` is a direct child of the host and each state a descendant of the machine, named exactly as its state name relative to the machine (see the [Node Structure](#node-structure) trees). The machine enumerates its `State` descendants recursively, so states may sit directly under the machine or inside a grouping node.
 
 **Rules.**
 
 - **A state switches mode by calling the machine.** `state_machine.transition_to(&"run")` runs the old state's `exit()`, the new state's `enter(previous)` and emits `state_changed`; a transition to the current state is a no-op. No host wrapper, no signal relay, and nothing outside `transition_to()` assigns `current_state_name` / `current_state`.
 - **Each state handles the input it cares about.** The host forwards `_unhandled_input(event)` to `state_machine.handle_input(event)`, which passes it to the active state's `handle_input(event)`; states never register input handlers of their own. Discrete events (press/release, UI actions) go through `handle_input()` and are consumed with `get_viewport().set_input_as_handled()`; continuous axes are polled in `physics_update()`.
 - **The host ticks the machine.** `_physics_process(delta)` calls `state_machine.physics_update(delta)`, which forwards the tick to the active state; the machine has no `_physics_process` of its own.
+- **Group related states under a plain `Node` when a machine grows large.** A category node (`Normal`, `Combat`) is a plain `Node` — never a `State`, never the host, no script, no logic — that only sorts states; the machine walks its subtree recursively, so the states inside are found and wired like any other. The state's name is then its path relative to the machine, and that path is what goes to `transition_to()`, into `current_state_name` and into `enter(previous)`: `state_machine.transition_to(&"Move/Idle")`. Names stay PascalCase and unique across the whole machine, and grouping changes nothing about transitions — only `transition_to()` still swaps the active state. Keep one `StateMachine` per host subtree: group states under `Node`s and never nest another `StateMachine`, whose states the outer machine would claim as its own.
+
+```
+└── StateMachine
+    ├── Normal                # plain Node: category only
+    │   ├── Idle
+    │   └── Run
+    └── Combat
+        └── Attack
+```
+
 - **States drive the host through behavior-level interfaces.** A state acts by calling the host's behavior methods — `host.fire_attack()`, `host.fire_jump()` — which the host implements; each carries the interaction and other gameplay tasks (enabling a hitbox, dealing damage, spawning effects) and delegates the visual side to `Visual`'s interface. States call `host.<method>(...)` and never reach into `Visual/Sprite2D` (or `AnimatedSprite2D`), `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()` — see [Animation](#animation).
 
 ```gdscript
