@@ -119,16 +119,13 @@ Read both before writing a variant rather than hand-rolling the pattern.
 **Rules.**
 
 - **A state switches mode by calling the machine.** `state_machine.transition_to(&"Run")` runs the old state's `exit()`, the new state's `enter(previous)` and emits `state_changed`; a transition to the current state is a no-op. No host wrapper, no signal relay, and nothing outside `transition_to()` assigns `current_state_name` / `current_state`.
-- **Animation and interaction are host methods.** Playing an animation, flipping the visual, spawning an effect, enabling a hitbox, dealing damage — `host.play_animation(&"run")`, `host.face(direction)`, `host.apply_hit(target)` — is implemented on the host, which holds the `@onready` node references. States call `host.<method>(...)` and never reach into `Visual/Sprite2D` (or `AnimatedSprite2D`), `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()` — see [Animation](#animation).
 - **Each state handles the input it cares about.** The host forwards `_unhandled_input(event)` to `state_machine.handle_input(event)`, which passes it to the active state's `handle_input(event)`; states never register input handlers of their own. Discrete events (press/release, UI actions) go through `handle_input()` and are consumed with `get_viewport().set_input_as_handled()`; continuous axes are polled in `physics_update()`.
 - **The host ticks the machine.** `_physics_process(delta)` calls `state_machine.physics_update(delta)`, which forwards the tick to the active state; the machine has no `_physics_process` of its own.
+- **States drive the host through behavior-level interfaces.** A state acts by calling the host's behavior methods — `host.fire_attack()`, `host.fire_jump()` — which the host implements; each carries the interaction and other gameplay tasks (enabling a hitbox, dealing damage, spawning effects) and delegates the visual side to `Visual`'s interface. States call `host.<method>(...)` and never reach into `Visual/Sprite2D` (or `AnimatedSprite2D`), `AnimationPlayer`, `Hitbox` / `Hurtbox` or any other descendant by path, nor need `get_parent()` — see [Animation](#animation).
 
 ```gdscript
 extends State
 ## Idle: stands still until a movement axis or the jump action arrives.
-
-func enter(_previous: StringName) -> void:
-	host.play_animation(&"idle")
 
 func handle_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"jump"):
@@ -138,7 +135,6 @@ func handle_input(event: InputEvent) -> void:
 func physics_update(_delta: float) -> void:
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if direction != Vector2.ZERO:
-		host.face(direction)
 		state_machine.transition_to(&"Run")
 ```
 
