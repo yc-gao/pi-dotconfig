@@ -52,8 +52,11 @@ World (Node2D)                   # scene root: owns the view; the entity is one 
 │   │   ├── Sprite2D             # the drawable
 │   │   ├── AnimationPlayer      # optional: root_node stays ".." (Visual); see Animation
 │   │   └── Effects              # optional: particles, trails, hit-flash overlays
-│   ├── Hitbox (Area2D)          # optional: what this entity deals
-│   │   └── CollisionShape2D
+│   ├── Hitboxes (Node2D)        # optional: what this entity deals; one Area2D per skill or attack
+│   │   ├── Melee (Area2D)
+│   │   │   └── CollisionShape2D
+│   │   └── Dash (Area2D)
+│   │       └── CollisionShape2D
 │   ├── Hurtbox (Area2D)         # optional: what this entity takes
 │   │   └── CollisionShape2D
 │   └── StateMachine             # child node with state_machine.gd; states are its children
@@ -73,8 +76,11 @@ World (Node3D)                   # scene root: owns the view
 │   │   ├── Node3D               # model root: MeshInstance3D, Skeleton3D, imported scene
 │   │   ├── AnimationPlayer      # optional: root_node stays ".." (Visual); see Animation
 │   │   └── Effects
-│   ├── Hitbox (Area3D)
-│   │   └── CollisionShape3D
+│   ├── Hitboxes (Node3D)        # optional: what this entity deals; one Area3D per skill or attack
+│   │   ├── Melee (Area3D)
+│   │   │   └── CollisionShape3D
+│   │   └── Dash (Area3D)
+│   │       └── CollisionShape3D
 │   ├── Hurtbox (Area3D)
 │   │   └── CollisionShape3D
 │   └── StateMachine
@@ -89,6 +95,7 @@ World (Node3D)                   # scene root: owns the view
 - The entity root *is* the physics body its movement model needs — `CharacterBody2D`/`CharacterBody3D` for scripted movement, `RigidBody*` for simulation-driven, `StaticBody*` for level geometry, `Area*` for triggers that only detect overlap. Never a bare `Node2D`/`Node3D` with a body child, because velocity and `move_and_slide()` belong to the body.
 - Visual and the body's collision shape are separate siblings: animating, flipping or tinting `Visual` must never move a shape, and disabling a shape must never hide the sprite. Runtime code reaches the pieces through exported or `@onready` node references (`@onready var visual: Node2D = $Visual`), never by assuming a child order; gameplay logic lives on the host or its states, never on the sprite or shape node.
 - Keep the body shape and the combat boxes apart: the entity root's `CollisionShape2D`/`CollisionShape3D` answers "where can this thing walk", `Hitbox`/`Hurtbox` areas answer "what can hit or be hit by what" through collision layers and masks. A single shape reused for both couples damage tuning to movement tuning. A shape only registers with its direct parent body or area, so it never sits under a plain grouping node — toggle body collision on the shape's `disabled` flag, and an area's on `monitoring` / `monitorable`.
+- Group hitboxes when the entity has more than one attack: a plain `Hitboxes` (`Node2D`/`Node3D`) holds one `Area2D`/`Area3D` per skill or attack, each named after it (`Melee`, `Dash`, `Projectile`) and each with its own `CollisionShape*` as a direct child. The group node is plain — never give it a shape — and `Hurtbox` stays a direct sibling of the host rather than inside `Hitboxes`, since it answers a different question ("what can this entity be hit by") and there is usually one per entity. Enable the per-skill area through `monitoring` / `monitorable` as its state turns active instead of resizing a single shared hitbox.
 - The camera is a sibling of the entity under the scene root, never a child of the entity — see [Camera](#camera).
 - Names are PascalCase, unique among siblings, and singular; the `StateMachine` and its state children keep the placement shown above — see [State Machine](#state-machine).
 - Never mix node dimensions inside one tree: 2D scenes use `Node2D`/`*2D` nodes, 3D scenes use `Node3D`/`*3D` nodes, and the two only meet across a `SubViewport` or `CanvasLayer` boundary.
