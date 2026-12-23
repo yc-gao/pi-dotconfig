@@ -25,6 +25,8 @@ readonly -a AGENT_LINKS=(
 readonly DEFAULT_SETTINGS='
 {
 	"defaultTools": ["+codemode"],
+	"defaultProvider": "deepseek",
+	"defaultModel": "deepseek-flash",
 	"packages": [
 		"npm:pi-web-access",
 		"npm:pi-btw",
