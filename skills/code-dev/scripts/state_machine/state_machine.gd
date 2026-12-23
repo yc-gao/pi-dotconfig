@@ -13,7 +13,7 @@ var current_state: State = null
 ## Takes the parent node as host and wires every child state to it.
 func _ready() -> void:
 	host = get_parent()
-	for child in get_children():
+	for child in find_children("*", "State", true, false):
 		if child is State:
 			child.host = host
 			child.state_machine = self
