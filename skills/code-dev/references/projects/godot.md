@@ -10,13 +10,15 @@ res://                        # project root: authored files live here, persiste
 ├── export_presets.cfg        # export targets and their per-platform settings
 ├── icon.svg                  # default project icon referenced by application/config/icon
 ├── .gitignore                # version-control exclusions
+├── addons/                   # third-party plugins, each with its own plugin.cfg
+├── autoloads/                # singletons, each registered under [autoload] in project.godot
 ├── components/               # reusable scene + script pairs instantiated across many scenes; the script sits beside its .tscn
+├── resources/                # .tres / .res data assets instantiated from the Resource classes under scripts/resources/
 ├── scenes/                   # scene files; each .tscn owns a node tree that scripts attach to
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/               # level and world scenes, with their level-specific sub-scenes
 │   └── ui/                   # screens, HUDs, menus, dialogs, and other Control-based scenes
 ├── scripts/                  # scripts that are not bound to a component scene
-│   ├── autoloads/            # singletons, each registered under [autoload] in project.godot
 │   ├── levels/               # scripts for scenes under scenes/levels/
 │   ├── resources/            # custom Resource class scripts (.gd); resources/ holds the .tres data
 │   └── ui/                   # scripts for scenes under scenes/ui/
@@ -25,8 +27,7 @@ res://                        # project root: authored files live here, persiste
 │   ├── audio/                # music and sound effects for AudioStreamPlayer nodes
 │   ├── fonts/                # font files and their .import settings
 │   └── shaders/              # .gdshader sources and shader include files
-├── resources/                # .tres / .res data assets instantiated from the Resource classes under scripts/resources/
-└── addons/                   # third-party plugins, each with its own plugin.cfg
+└── tests/                    # automated test scripts, scenes, and fixtures
 ```
 
 `.godot/` is generated editor state, which is why it is absent from the tree.
