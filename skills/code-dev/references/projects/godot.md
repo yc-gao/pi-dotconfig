@@ -1,6 +1,6 @@
 # Godot Project Reference
 
-Applies when `project.godot` sits at the project root. **Must** marks a hard constraint; all other guidance is a default preference. The layout below is a starting point for new work.
+Applies when `project.godot` sits at the project root. **Must** marks a hard constraint; all other guidance is a default preference.
 
 ## Recommended Directory Structure
 
@@ -13,15 +13,15 @@ res://                        # project root: authored files live here, persiste
 ├── addons/                   # third-party plugins, each with its own plugin.cfg
 ├── autoloads/                # singletons, each registered under [autoload] in project.godot
 ├── components/               # reusable scene + script pairs instantiated across many scenes; the script sits beside its .tscn
-├── resources/                # .tres / .res data assets instantiated from the Resource classes under scripts/resources/
+├── resources/                # .tres / .res data assets instantiated from custom Resource class scripts
 ├── scenes/                   # scene files; each .tscn owns a node tree that scripts attach to
 │   ├── main.tscn             # entry scene, referenced by application/run/main_scene in project.godot
 │   ├── levels/               # level and world scenes, with their level-specific sub-scenes
 │   └── ui/                   # screens, HUDs, menus, dialogs, and other Control-based scenes
 ├── scripts/                  # scripts that are not bound to a component scene
-│   ├── levels/               # scripts for scenes under scenes/levels/
-│   ├── resources/            # custom Resource class scripts (.gd); resources/ holds the .tres data
-│   └── ui/                   # scripts for scenes under scenes/ui/
+│   ├── characters/           # scripts for character and entity scenes
+│   ├── ui/                   # scripts for scenes under scenes/ui/
+│   └── levels/               # scripts for scenes under scenes/levels/
 ├── assets/                   # imported source media, reached through scenes and resources, not code
 │   ├── sprites/              # 2D textures, spritesheets, atlases, and animation frames
 │   ├── audio/                # music and sound effects for AudioStreamPlayer nodes
