@@ -223,13 +223,16 @@ Store persistent user data under `user://`, and treat `res://` as read-only in e
 
 ## Anti-patterns
 
+**Must — hard constraints.**
+
 - **Must:** Do not commit `.godot/` — it is generated local editor state, not authored content.
 - **Must:** Do not commit credentials or signing secrets; inspect `export_presets.cfg` and any other export configuration before committing.
-- A bare `Node2D`/`Node3D` root with the body and sprite as siblings, a sprite or shape carrying gameplay logic that belongs on the host or its states, or one shape serving as both body collision and combat box — see [Node Structure](#node-structure).
+
+**Node Structure.**
+
 - Hard-coding collision layers and masks as raw bitmask integers instead of naming the layers in Project Settings and setting them through the named helpers — see [Node Structure](#node-structure).
-- Branching on `bool` / `enum` flags inside `_process` / `_physics_process` where the logic has explicit states, matching on the current state name to route input, reaching into `Visual`, `AnimationPlayer` or `Hitbox` / `Hurtbox` by path instead of calling a host method, wrapping or relaying `transition_to()`, or assigning `current_state_name` outside the machine — see [State Machine](#state-machine).
-- Choosing animations by flag branching in `_process`, restarting the same animation every tick, animating the body's position, velocity or collision shapes, or driving gameplay state from animation tracks — see [Animation](#animation).
-- Making the camera an autoload/global singleton, or switching follow and demo behavior with a flag polled in `_process` instead of camera states — see [Camera](#camera).
-- Hard-coding key or button bindings in gameplay code, or treating `project.godot`'s `[input]` section as the only place controls are defined — the player cannot rebind — see [Input Mapping](#input-mapping).
+
+**Project hygiene.**
+
 - Writing a blanket ignore pattern such as `*.pck` for every bundled binary instead of checking whether the project versions those files on purpose and ignoring only its local export output.
 - Editing third-party addon source for an unrelated task.
