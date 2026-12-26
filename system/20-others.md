@@ -9,7 +9,7 @@ These rules apply to every skill listed in the session's available skills.
 
 # Python Tooling
 
-Before running any Python command, writing a script, or using `pip`/`uv`/`uvx`, read the `python-tooling` skill's `SKILL.md` in full and follow it. Scripts shipped inside another skill are subject to the same rules; prerequisites specific to a skill (network, format checks) live in that skill, not here.
+Before running any Python command, writing a script, or using `pip`/`uv`/`uvx`, read the `python-rules` skill's `SKILL.md` in full and follow it. Scripts shipped inside another skill are subject to the same rules; prerequisites specific to a skill (network, format checks) live in that skill, not here.
 
 # Scope
 

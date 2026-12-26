@@ -1,5 +1,5 @@
 ---
-name: python-tooling
+name: python-rules
 description: Run Python scripts and Python-published command-line tools without installing anything globally. Use this skill whenever a task involves Python, pip, pipx, uv, uvx, running or writing a .py file, creating a scratch script, or running a command-line tool published by a Python package (ruff, black, pytest, yt-dlp, markitdown, httpie, ...), and whenever Python tooling is missing or fails to resolve — even if the user never mentions uv.
 ---
 
