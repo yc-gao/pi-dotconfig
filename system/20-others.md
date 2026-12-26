@@ -24,4 +24,5 @@ Before running any Python command, writing a script, or using `pip`/`uv`/`uvx`, 
 
 # Asking the User
 
-1. When you need the user to confirm or choose, raise it with `ask_question` and build the candidate options up front instead of handing over an open question. Anything enumerable goes into `single` or `multi` with your recommended option first; reserve `text` for what genuinely cannot be listed. Organize all questions up front as much as possible and ask them together via `codemode` in a single pass instead of one per turn; inside the script, `await` each `ask_question` call in order so the dialogs appear in the order you listed them, never with `Promise.all`.
+1. When you need the user to confirm or choose, raise it with `ask_question` and build the candidate options up front instead of handing over an open question. Anything enumerable goes into `single` or `multi` with your recommended option first; reserve `text` for what genuinely cannot be listed.
+2. Organize all questions up front as much as possible and ask them together via `codemode` in a single pass instead of one per turn; inside the script, `await` each `ask_question` call in order so the dialogs appear in the order you listed them, never with `Promise.all`.
