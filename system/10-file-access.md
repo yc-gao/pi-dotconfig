@@ -1,13 +1,13 @@
 # File Access and Write Restrictions
 
-This document defines the rules governing file access and writes. They are hard boundaries, not conventions, and take precedence over any default behavior. On macOS, `bin/pi-sandboxed` enforces them at the OS level by running pi under a generated `sandbox-exec` profile (or a custom profile supplied with `--profile`); any violation therefore fails with a permission error. Run `pi-sandboxed --print` to print the effective profile — the generated one, or the file given with `--profile` — without launching pi.
+This document defines the rules governing file access and writes. They are hard boundaries, not conventions, and take precedence over any default behavior. On macOS, `bin/pi-sandboxed` enforces the Sandbox Policy at the OS level by running pi under a generated `sandbox-exec` profile (or a custom profile supplied with `--profile`); violating an enforced read or write rule fails with a permission error. Run `pi-sandboxed --print` to print the effective profile — the generated one, or the file given with `--profile` — without launching pi. The Other Preferences section is not enforced by that profile.
 
-## Policy
+## Sandbox Policy
 
 The profile starts from `(allow default)` and narrows file access only. **Network access and process execution are not restricted**; do not describe or assume broader isolation than these rules provide.
 
-- **Reads** — allowed everywhere except the directories denied under *Read denials*.
-- **Writes** — allowed only under the paths listed in *Write allow-list*. Creating, editing, deleting, renaming, and changing permissions or metadata all count as writes.
+- **Reads** — allowed everywhere except the directories denied under [Read denials](#read-denials).
+- **Writes** — allowed only under the paths listed in [Write allow-list](#write-allow-list). Creating, editing, deleting, renaming, and changing permissions or metadata all count as writes.
 
 ### Definitions
 
@@ -26,8 +26,6 @@ Never read these directories, directly or indirectly — not via `read`, `ls`, `
 - `$HOME/Library/Keychains`
 - `$HOME/.config/gh`
 
-Never scan `$HOME` recursively (for example, `find "$HOME"`): touching locations such as `~/Library/Photos`, `~/Library/Reminders`, or `~/Library/Calendars` triggers macOS permission prompts for Photos, Reminders, and other applications. Limit traversal to the specific directories you need.
-
 ### Write allow-list
 
 Only these paths may be written to, including their subdirectories:
@@ -45,3 +43,11 @@ The sandbox permits direct writes to these files, but they must not be read or h
 
 - `/dev/null`, `/dev/zero`, `/dev/dtracehelper`
 - `/dev/ptmx` and `/dev/ttysN` (any numbered pseudo-terminal, e.g. `/dev/ttys0`, `/dev/ttys1`) — terminals stay writable so interactive sessions keep working
+
+The profile only carves out writes to these files; it does not deny reading them. The prohibition on reading them or changing their metadata is an instruction-level usage rule, not a sandbox-enforced boundary.
+
+## Other Preferences
+
+Not enforced by the sandbox profile — these are behavioral rules, and violating them does not necessarily fail with a permission error.
+
+Never scan `$HOME` recursively (for example, `find "$HOME"`): touching locations such as `~/Library/Photos`, `~/Library/Reminders`, or `~/Library/Calendars` triggers macOS permission prompts for Photos, Reminders, and other applications. Non-recursive operations such as `ls "$HOME"` are fine; the restriction applies to recursive traversal (`find`, `grep -r`, `rg`, etc.) rooted at `$HOME`. Limit traversal to the specific directories you need — start from `~/.npm`, `$TMPDIR`, or the project directory, or use package-manager commands such as `npm view` / `npm pack` instead of searching the filesystem.

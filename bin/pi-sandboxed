@@ -46,7 +46,7 @@ Sandbox policy (generated profile):
   reads      allowed everywhere, except ~/.ssh, ~/.aws, ~/.gnupg,
              ~/Library/Keychains and ~/.config/gh (denied recursively).
   writes     denied by default; allowed only under the current workspace,
-             TMPDIR, PI_CODING_AGENT_DIR, ~/.cache, ~/.npm, ~/.local/share/uv,
+             TMPDIR, PI_CODING_AGENT_DIR, ~/.cache, ~/.npm, ~/.local,
              plus the necessary /dev entries (null, zero, dtracehelper, ptmx, ttys*).
   network    not restricted.
 
